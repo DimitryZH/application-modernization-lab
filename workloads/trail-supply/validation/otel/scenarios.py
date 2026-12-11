@@ -299,8 +299,55 @@ def failures():
     check("deadline")
 
 
+def currency_precision_checkout():
+    # Independent rational oracle: round each converted Money once, then sum.
+    from fractions import Fraction
+    def eur_nanos(usd_nanos):
+        value = Fraction(usd_nanos * 10000, 11305)
+        return (value.numerator * 2 + value.denominator) // (2 * value.denominator)
+    def nanos(value):
+        assert value.currency_code == "EUR"
+        assert 0 <= value.nanos < 1000000000
+        return value.units * 1000000000 + value.nanos
+    user = "precision-" + uuid.uuid4().hex
+    card = pb.CreditCardInfo(credit_card_number="4111111111111111",
+        credit_card_expiration_month=12, credit_card_expiration_year=datetime.date.today().year + 2)
+    checkout_headers = headers("precision.checkout")
+    trace_id = evidence["requests"][-1]["trace_id"]
+    requests.post(FAULTS + "/mode", json={"capture_payment_trace": trace_id}, timeout=5).raise_for_status()
+    with grpc.insecure_channel("cartservice:7070") as channel:
+        cart = rpc.CartServiceStub(channel)
+        cart.AddItem(pb.AddItemRequest(user_id=user, item=pb.CartItem(product_id="0PUK6V6EV0", quantity=2)), timeout=5)
+        with grpc.insecure_channel("checkoutservice:5050") as checkout_channel:
+            result = rpc.CheckoutServiceStub(checkout_channel).PlaceOrder(pb.PlaceOrderRequest(
+                user_id=user, user_currency="EUR", address=pb.Address(country="Canada"),
+                email="precision@example.invalid", credit_card=card),
+                metadata=list(checkout_headers.items()), timeout=20).order
+        assert len(result.items) == 1 and result.items[0].item.quantity == 2
+        assert nanos(result.items[0].cost) == eur_nanos(39000000000)
+        assert nanos(result.shipping_cost) == eur_nanos(8990000000)
+        total = 2 * nanos(result.items[0].cost) + nanos(result.shipping_cost)
+        assert total == 76948252985
+        assert not cart.GetCart(pb.GetCartRequest(user_id=user), timeout=5).items
+    payments = requests.get(FAULTS + "/payment-captures", timeout=5).json()
+    assert payments == [{"trace_id": trace_id, "amount": {
+        "currency_code": "EUR", "units": "76", "nanos": 948252985}, "status": "OK"}], payments
+    evidence["currency_precision"] = {"item_nanos": nanos(result.items[0].cost),
+        "shipping_nanos": nanos(result.shipping_cost), "total_nanos": total, "checkout_payment_boundary": payments}
+    check("exact EUR checkout-to-payment boundary")
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "full"
+    if mode == "precision":
+        for address in ["cartservice:7070", "checkoutservice:5050", "currencyservice:7000",
+                        "productcatalogservice:3550", "shippingservice:50051",
+                        "paymentservice:50051", "emailservice:8080", "faults:50051"]:
+            with grpc.insecure_channel(address) as channel:
+                grpc.channel_ready_future(channel).result(timeout=60)
+        currency_precision_checkout()
+        pathlib.Path("/evidence/scenarios-precision.json").write_text(json.dumps(evidence, indent=2))
+        return
     if mode != "redis":
         for _ in range(60):
             try:
@@ -334,6 +381,7 @@ def main():
     shopping(mode)
     if mode == "full":
         coverage()
+        currency_precision_checkout()
         failures()
 
         def concurrent_request(i):

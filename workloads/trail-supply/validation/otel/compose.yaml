@@ -391,6 +391,8 @@ services:
     - python
     - /validation/scenarios.py
   faults:
+    volumes:
+    - ../../protos:/protos:ro
     image: trail-supply-validation-probe:local
     build:
       context: .
