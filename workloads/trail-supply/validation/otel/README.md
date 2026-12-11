@@ -58,3 +58,13 @@ isolated internal network with no published ports; SDK export is unavailable.
 Raw output stays ignored and cleanup removes only run-owned containers/network.
 See [troubleshooting](../../docs/TROUBLESHOOTING.md) for coverage and limitations,
 and [focused results](LIFECYCLE-RESULTS.md) for the executed validation record.
+
+
+## Currency precision regression
+
+`npm test` in the currencyservice image includes exact numerical tests and a real
+gRPC server test, including signed int64 endpoints and overflow status codes.
+The full `run.py` scenario also asserts exact EUR checkout item/shipping totals
+with an independent Fraction oracle and passes that total to simulated payment.
+See [precision results](PRECISION-RESULTS.md) for commands and outcomes, and
+[troubleshooting](../../docs/TROUBLESHOOTING.md) for rounding policy and limitations.

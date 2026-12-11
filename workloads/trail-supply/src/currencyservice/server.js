@@ -16,6 +16,7 @@
 
 const telemetry = require("./telemetry");
 const logger = telemetry.logger;
+const { convertMoney } = require("./money");
 
 if (process.env.DISABLE_PROFILER) {
   logger.info("Profiler disabled.");
@@ -31,7 +32,7 @@ if (process.env.DISABLE_PROFILER) {
 
 const path = require("path");
 const grpc = require("@grpc/grpc-js");
-const protoLoader = require("@grpc/proto-loader");
+const protoLoader = require("./proto");
 
 const MAIN_PROTO_PATH = path.join(__dirname, "./proto/demo.proto");
 const HEALTH_PROTO_PATH = path.join(
@@ -68,18 +69,6 @@ function _getCurrencyData(callback) {
 }
 
 /**
- * Helper function that handles decimal/fractional carrying
- */
-function _carry(amount) {
-  const fractionSize = Math.pow(10, 9);
-  amount.nanos += (amount.units % 1) * fractionSize;
-  amount.units =
-    Math.floor(amount.units) + Math.floor(amount.nanos / fractionSize);
-  amount.nanos = amount.nanos % fractionSize;
-  return amount;
-}
-
-/**
  * Lists the supported currencies
  */
 function getSupportedCurrencies(call, callback) {
@@ -97,31 +86,14 @@ function convert(call, callback) {
     return telemetry.operation("currency.convert", () => convertImpl(call, callback));
   } catch (err) {
     logger.error("conversion failed");
-    callback(err.message);
+    callback(err);
   }
 }
 function convertImpl(call, callback) {
   _getCurrencyData((data) => {
       const request = call.request;
 
-      // Convert: from_currency --> EUR
-      const from = request.from;
-      const euros = _carry({
-        units: from.units / data[from.currency_code],
-        nanos: from.nanos / data[from.currency_code],
-      });
-
-      euros.nanos = Math.round(euros.nanos);
-
-      // Convert: EUR --> to_currency
-      const result = _carry({
-        units: euros.units * data[request.to_code],
-        nanos: euros.nanos * data[request.to_code],
-      });
-
-      result.units = Math.floor(result.units);
-      result.nanos = Math.floor(result.nanos);
-      result.currency_code = request.to_code;
+      const result = convertMoney(request.from, request.to_code, data);
 
       logger.info(`conversion request successful`);
       callback(null, result);

@@ -4,7 +4,7 @@
   "description": "A gRPC currency conversion microservice",
   "repository": "https://github.com/GoogleCloudPlatform/microservices-demo",
   "scripts": {
-    "test": "node --test telemetry.test.js"
+    "test": "node --test *.test.js"
   },
   "license": "Apache-2.0",
   "dependencies": {

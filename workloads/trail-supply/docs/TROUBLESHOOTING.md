@@ -93,8 +93,9 @@ server availability and restart counts are checked before scoped cleanup.
 
 Currency checks assert exact EUR-to-EUR conversion including nanos; payment checks
 assert distinct valid simulated UUIDs. Existing cross-currency exactness assertions
-are not relaxed. The known EUR 10 -> USD one-nano precision defect remains a
-separate functional issue; this test does not claim currency arithmetic acceptance.
+are not relaxed. At the time of the lifecycle fix, EUR 10 -> USD had a separate one-nano
+precision defect; the lifecycle test did not claim currency arithmetic acceptance.
+The Issue #33 case below records its subsequent correction.
 
 Outputs, command logs, source/image identities and raw samples stay under the
 existing ignored `validation/otel/output/` directory. The isolated internal Docker
@@ -121,3 +122,58 @@ and interruption evidence. Use a completion oracle based on final client outcome
 not wall-clock duration or the success of cleanup commands. Provision reliable test
 power and handle infrastructure interruption as incomplete acceptance. Do not
 publish private operational identifiers or raw investigation transcripts.
+
+
+## Currency conversion numerical precision (Issue #33)
+
+### Symptom and root cause
+
+EUR 10 converted to USD returned `11.304999999` instead of `11.305000000`.
+The private precision triage reproduced the same result on the original baseline
+and lifecycle mitigation; it remains ignored under `validation/otel/output/`.
+The old converter coerced decimal rate strings and int64 units into binary
+floating point, rounded an intermediate EUR amount, then floored the target.
+For this case the scaled fractional product was `304999999.9999997`.
+Connection idle settings were unrelated.
+
+### Implementation and arithmetic policy
+
+`currencyservice/money.js` parses the existing decimal rate strings as rational
+integers. It combines units and nanos into signed BigInt nanos, multiplies by the
+target/source rate ratio, and rounds only the final quotient. Rounding is nearest
+nano, with exact half-nano ties away from zero, symmetrically for negative values.
+There is no intermediate EUR rounding and no cent quantization. Identity conversion
+preserves every nano. Division truncates toward zero and the remainder has the
+same sign, producing normalized Money with consistent units/nanos signs.
+
+The protobuf schema is unchanged. Units enter and leave the converter as decimal
+strings; only the bounded nanos remainder becomes a Number. Input units must fit
+signed int64, nanos must be integral and within +/-999999999, and signs must agree.
+Unsupported currency or invalid Money returns gRPC INVALID_ARGUMENT; a rounded
+result outside int64 units returns OUT_OF_RANGE instead of wrapping.
+
+`currencyservice/proto.js` explicitly configures protobufjs with proto-loader's
+already installed Long dependency. In the pinned dependency tree optional Long
+discovery returned null: `longs: String` alone still corrupted int64 boundary
+values during serialization. Configuring the loader's own module preserves wire
+precision without adding packages. The same setup is used by the real gRPC test.
+Telemetry wrappers, service methods, lifecycle settings, Dockerfiles and ports
+remain unchanged.
+
+### Validation and limitations
+
+See [currency precision results](../validation/otel/PRECISION-RESULTS.md) for
+commands, exact assertions and execution outcomes. Regression coverage includes
+the original defect, fractional/negative amounts, identity, half-nano boundaries,
+normalization carry, integers above 2^53, signed int64 endpoints and overflow.
+The real server tests protobuf round trips and gRPC error codes.
+
+Checkout validation orders two USD 39 lanterns in EUR and independently computes
+the expected amounts using Python Fraction. It asserts item, shipping and total
+nanos, emptied cart, and acceptance of the same total by simulated payment.
+The payment simulator validates card data and returns a UUID; it does not settle
+money or independently validate a banking ledger. Shipping's existing quote
+calculation and other services' arithmetic remain outside this focused change.
+Rates remain the existing static dataset, not live or accounting-grade rates.
+Sub-nano fractions are intentionally rounded; conversions need not round-trip
+exactly. Extended soak, release publication and downstream integration are excluded.

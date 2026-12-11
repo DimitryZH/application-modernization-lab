@@ -299,6 +299,43 @@ def failures():
     check("deadline")
 
 
+def currency_precision_checkout():
+    # Independent rational oracle: round each converted Money once, then sum.
+    from fractions import Fraction
+    def eur_nanos(usd_nanos):
+        value = Fraction(usd_nanos * 10000, 11305)
+        return (value.numerator * 2 + value.denominator) // (2 * value.denominator)
+    def nanos(value):
+        assert value.currency_code == "EUR"
+        assert 0 <= value.nanos < 1000000000
+        return value.units * 1000000000 + value.nanos
+    user = "precision-" + uuid.uuid4().hex
+    card = pb.CreditCardInfo(credit_card_number="4111111111111111",
+        credit_card_expiration_month=12, credit_card_expiration_year=datetime.date.today().year + 2)
+    with grpc.insecure_channel("cartservice:7070") as channel:
+        cart = rpc.CartServiceStub(channel)
+        cart.AddItem(pb.AddItemRequest(user_id=user, item=pb.CartItem(product_id="0PUK6V6EV0", quantity=2)), timeout=5)
+        with grpc.insecure_channel("checkoutservice:5050") as checkout_channel:
+            result = rpc.CheckoutServiceStub(checkout_channel).PlaceOrder(pb.PlaceOrderRequest(
+                user_id=user, user_currency="EUR", address=pb.Address(country="Canada"),
+                email="precision@example.invalid", credit_card=card),
+                metadata=list(headers("precision.checkout").items()), timeout=20).order
+        assert len(result.items) == 1 and result.items[0].item.quantity == 2
+        assert nanos(result.items[0].cost) == eur_nanos(39000000000)
+        assert nanos(result.shipping_cost) == eur_nanos(8990000000)
+        total = 2 * nanos(result.items[0].cost) + nanos(result.shipping_cost)
+        assert total == 76948252985
+        assert not cart.GetCart(pb.GetCartRequest(user_id=user), timeout=5).items
+    amount = pb.Money(currency_code="EUR", units=total // 1000000000, nanos=total % 1000000000)
+    with grpc.insecure_channel("paymentservice:50051") as channel:
+        response = rpc.PaymentServiceStub(channel).Charge(pb.ChargeRequest(amount=amount, credit_card=card),
+            metadata=list(headers("precision.payment").items()), timeout=5)
+        assert str(uuid.UUID(response.transaction_id)) == response.transaction_id
+    evidence["currency_precision"] = {"item_nanos": nanos(result.items[0].cost),
+        "shipping_nanos": nanos(result.shipping_cost), "total_nanos": total, "simulated_payment": "accepted"}
+    check("exact EUR checkout and simulated payment")
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "full"
     if mode != "redis":
@@ -334,6 +371,7 @@ def main():
     shopping(mode)
     if mode == "full":
         coverage()
+        currency_precision_checkout()
         failures()
 
         def concurrent_request(i):
