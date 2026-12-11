@@ -32,7 +32,7 @@ class HipsterShopServer {
       ),
     };
 
-    this.server = new grpc.Server();
+    this.server = new grpc.Server({ "grpc.max_connection_idle_ms": 10000 });
     this.loadAllProtos(protoRoot);
   }
 
