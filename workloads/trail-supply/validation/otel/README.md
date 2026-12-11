@@ -43,3 +43,18 @@ Recommendation tests include both `test_telemetry` and `test_catalog_deadline`.
 Use [local Compose](../../local/README.md), which has direct service connections,
 no fault proxy/Collector, no automatic cleanup and no loadgenerator by default.
 Do not browse the acceptance stack during exact telemetry measurement.
+
+## Bounded gRPC lifecycle regression
+
+```powershell
+python workloads/trail-supply/validation/otel/run_lifecycle.py
+```
+
+Builds only currencyservice, paymentservice and a validation-only Go health client;
+runs existing Node telemetry tests and real connection churn/reuse/idle/reconnect
+checks. It does not start a soak or publish images. Requires Python, Git, Docker
+Linux/amd64 and build-time registry/package access. Runtime containers use an
+isolated internal network with no published ports; SDK export is unavailable.
+Raw output stays ignored and cleanup removes only run-owned containers/network.
+See [troubleshooting](../../docs/TROUBLESHOOTING.md) for coverage and limitations,
+and [focused results](LIFECYCLE-RESULTS.md) for the executed validation record.

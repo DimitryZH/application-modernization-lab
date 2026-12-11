@@ -23,6 +23,8 @@ consumer adoption. PR #30 awaits owner merge; issue #29 remains open.
 - [Build contract](docs/BUILDING.md): eleven workload-local build contexts and the
   selected-revision planner; Redis remains external.
 - [Runtime](docs/RUNTIME.md), [telemetry](docs/TELEMETRY.md), [Redis](docs/REDIS.md).
+- [Troubleshooting](docs/TROUBLESHOOTING.md): gRPC connection retention, focused
+  regression coverage and pending reliability acceptance.
 - [Assets](docs/ASSETS.md): owner-provided ChatGPT-generated graphics, exact mapping
   and delivery sizes; no external image/font/CDN dependency.
 - [Validation](docs/VALIDATION.md) / [current results](validation/STOREFRONT-RESULTS.md):

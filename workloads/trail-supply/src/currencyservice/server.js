@@ -141,7 +141,7 @@ function check(call, callback) {
  */
 function main() {
   logger.info(`Starting gRPC server on port ${PORT}...`);
-  const server = new grpc.Server();
+  const server = new grpc.Server({ "grpc.max_connection_idle_ms": 10000 });
   server.addService(shopProto.CurrencyService.service, {
     getSupportedCurrencies: telemetry.unary(
       "hipstershop.CurrencyService/GetSupportedCurrencies",
