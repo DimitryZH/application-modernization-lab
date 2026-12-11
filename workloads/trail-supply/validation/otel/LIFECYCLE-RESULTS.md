@@ -32,9 +32,9 @@ module/checksums (grpc-go 1.71.0). No runtime dependency or application image is
 published. Runtime containers have no published ports and use a scoped internal
 network, 128 MiB/no swap, 0.2 CPU and 128 PID limit.
 
-## Results
+## Initial focused results
 
-Final focused execution: **PASS**, process exit 0. Both services passed all six
+Initial focused execution: **PASS**, process exit 0. Both services passed all six
 lifecycle checks, and all four clients exited naturally before scoped cleanup.
 
 | Check | currencyservice | paymentservice |
@@ -67,10 +67,75 @@ SHA-256 of the tested server files:
 - Currency: `87d4d3d8fa7a76f04c10649de9dc9f0c468981dd3d4ae2487ee53af8921ac2c3`.
 - Payment: `3beae3b6cad81e358c7867587ea6a9ca3d446a03ac4ea5ad4bcae069d5426fc9`.
 
-All recorded application-context and harness hashes matched the final inspected
-files. The application diff against the base is exactly the two constructor
+All recorded application-context and harness hashes matched the files inspected
+for that initial execution. The application diff against the base is exactly the two constructor
 options; telemetry, protobuf, dependencies and conversion arithmetic are unchanged.
 Python syntax, 19 relative documentation links and Git diff hygiene passed.
+
+## Review hardening validation
+
+Tested starting revision: `7d03add851baf775689df4250446443bd7992cc9`, plus the
+review corrections to the runner, failure-path tests and documentation.
+Application sources, runtime dependencies, lifecycle fixtures and all acceptance
+thresholds are unchanged. The workload README now describes the completed
+storefront foundation without stale PR/issue coordination status.
+
+```powershell
+python -m unittest discover -s workloads/trail-supply/validation/otel -p test_lifecycle_cleanup.py -v
+python workloads/trail-supply/validation/otel/run_lifecycle.py
+```
+
+Failure-path suite: **8 tests passed**, with no Docker work. It verifies:
+
+- `-O`, `-OO` and `PYTHONOPTIMIZE=1` are rejected before any external command,
+  so optimized execution cannot bypass acceptance assertions and produce PASS.
+- Inspect failures, snapshot-write failures, log-command exceptions/nonzero exits
+  and log-write failures still permit attempted removal of every registered
+  run-owned container and the run network.
+- Container and network removal exceptions/nonzero exits are recorded; cleanup
+  proceeds independently for other registered resources. No broad cleanup occurs.
+- Diagnostic/cleanup failures mark the result FAIL and preserve the final summary;
+  combined failures are covered. Main's real finalization path persists a network
+  removal exception and raises an error rather than returning success. Successful
+  cleanup never upgrades a prior validation failure.
+
+The guard rejects optimized Python unconditionally before runner setup. Cleanup
+uses independent diagnostic/removal blocks; missing diagnostics are fail-closed.
+The final summary is saved after all recoverable cleanup attempts. An unavailable
+or unwritable summary destination is an unrecoverable storage failure, not a PASS.
+
+Bounded rerun: **PASS**, runner exit 0. All four clients completed naturally before
+cleanup. The accepted profile and all six lifecycle checks are unchanged.
+
+| Check | currencyservice | paymentservice |
+|---|---:|---:|
+| Existing telemetry unit tests | 4 passed | 4 passed |
+| Business-client monotonic duration | 74.303 s | 64.078 s |
+| Successful exact business responses | 275 | 238 |
+| Successful health RPCs (9 Go churn + 2 idle/reconnect) | 11 | 11 |
+| Unexpected RPC errors | 0 | 0 |
+| Maximum active HTTP/2 sessions | 6 | 5 |
+| Recovered active sessions while business remained active | 1 | 1 |
+| Business / Go client exit codes | 0 / 0 | 0 / 0 |
+| Server running before cleanup | yes | yes |
+| OOMKilled / unexpected restarts | false / 0 | false / 0 |
+| Transient snapshot-read retries | 1 | 0 |
+
+All six run-owned containers and their network were removed successfully; no
+diagnostic or cleanup error was recorded. Source/image hash checks and installed
+grpc-js option support passed. The application-context and runtime harness hashes
+matched the inspected files after execution. Application behavior and downstream
+repositories are unchanged; this remains focused local acceptance only.
+
+Reviewed-run local image IDs (not published artifacts):
+
+- currencyservice: `sha256:14ae63267ece8def4f9e91599664bc92a57538e5391f6be61fc529bbbd19e21f`.
+- paymentservice: `sha256:63c5d0b4dee1b862a924fa6836af0d22c881f6703693a0bc06fa9b57b26c9f70`.
+- healthClient: `sha256:e2dd3aee9a463bc3661f51146d6103e5f7e04ae76b73507b69fd4405e0898588`.
+
+The direct command `python -O workloads/trail-supply/validation/otel/run_lifecycle.py`
+also exited 1 with the startup-guard message, without starting validation.
+
 
 ## Development checks and limitations
 

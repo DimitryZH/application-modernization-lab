@@ -10,11 +10,10 @@ IDs, service identities, `online-shop` telemetry namespace and runtime interface
 are preserved. No new backend, database or frontend framework is introduced.
 
 The owner accepted the design, catalog, functionality and final footer on
-2026-11-27. Application modernization is complete. The dedicated review stack has
-been cleaned up; localhost:18081 is no longer served by that session. See the
+2026-11-27. The storefront foundation is complete. See the
 [acceptance record](validation/STOREFRONT-RESULTS.md) for tested revisions and
 limitations, and the [SDP handoff](docs/BUILDING.md#sdp-adoption-handoff) for future
-consumer adoption. PR #30 awaits owner merge; issue #29 remains open.
+consumer adoption.
 
 ## Build, run and validate
 

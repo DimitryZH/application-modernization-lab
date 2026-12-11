@@ -1,4 +1,7 @@
 """Bounded integration regression for real Node services; never a soak verdict."""
+if not __debug__:
+    raise SystemExit("Optimized Python execution is unsupported: acceptance assertions must remain enabled.")
+
 import hashlib
 import json
 import pathlib
@@ -12,6 +15,42 @@ FIXTURES = HERE / "lifecycle"
 RUN = "trail-supply-lifecycle-" + uuid.uuid4().hex[:8]
 OUT = HERE / "output" / RUN
 SERVICES = {"currencyservice": 7000, "paymentservice": 50051}
+
+
+def finalize_run(result, owned, network, command, inspect, save, output):
+    """Finalize only this run's registered resources, even when diagnostics fail."""
+    cleanup = []
+    for name in reversed(owned):
+        entry = {"name": name}
+        try:
+            save(name + "-before-cleanup.json", inspect(name))
+        except Exception as error:
+            entry.setdefault("diagnosticErrors", {})["inspect"] = str(error)
+        try:
+            logs = command(["docker", "logs", name], check=False)
+            if logs.returncode:
+                raise RuntimeError(f"docker logs exited {logs.returncode}")
+            (output / (name + ".log")).write_text(logs.stdout, encoding="utf-8")
+        except Exception as error:
+            entry.setdefault("diagnosticErrors", {})["logs"] = str(error)
+        try:
+            removal = command(["docker", "rm", "-f", name], check=False)
+            entry["removeExitCode"] = removal.returncode
+        except Exception as error:
+            entry["error"] = str(error)
+        cleanup.append(entry)
+    if network is not None:
+        entry = {"network": network}
+        try:
+            removal = command(["docker", "network", "rm", network], check=False)
+            entry["removeExitCode"] = removal.returncode
+        except Exception as error:
+            entry["error"] = str(error)
+        cleanup.append(entry)
+    result["cleanup"] = cleanup
+    if any(x.get("removeExitCode", 1) != 0 or x.get("diagnosticErrors") for x in cleanup):
+        result["status"] = "FAIL"
+    save("summary.json", result)
 
 
 def main():
@@ -143,24 +182,8 @@ def main():
         result["error"] = str(error)
         raise
     finally:
-        cleanup = []
-        for name in reversed(owned):
-            try:
-                obj = inspect(name)
-                save(name + "-before-cleanup.json", obj)
-                logs = command(["docker", "logs", name], check=False)
-                (OUT / (name + ".log")).write_text(logs.stdout, encoding="utf-8")
-                removal = command(["docker", "rm", "-f", name], check=False)
-                cleanup.append({"name": name, "removeExitCode": removal.returncode})
-            except Exception as error:
-                cleanup.append({"name": name, "error": str(error)})
-        if network_created:
-            removal = command(["docker", "network", "rm", RUN], check=False)
-            cleanup.append({"network": RUN, "removeExitCode": removal.returncode})
-        result["cleanup"] = cleanup
-        if any(x.get("removeExitCode", 1) != 0 for x in cleanup):
-            result["status"] = "FAIL"
-        save("summary.json", result)
+        finalize_run(result, owned, RUN if network_created else None,
+                     command, inspect, save, OUT)
         print("Result:", result["status"], OUT, flush=True)
     if result["status"] != "PASS":
         raise RuntimeError("Lifecycle validation or scoped cleanup failed")
