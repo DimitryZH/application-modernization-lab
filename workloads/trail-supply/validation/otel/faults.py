@@ -1,6 +1,13 @@
 """Validation-only transparent gRPC proxy and deterministic HTTP fixture."""
 
-import json, threading, time
+import json, threading, time, sys
+from grpc_tools import protoc
+
+# Decode only the explicitly armed payment boundary; never retain card data.
+if protoc.main(["protoc", "-I/protos", "--python_out=/tmp", "/protos/demo.proto"]) != 0:
+    raise RuntimeError("validation proto generation failed")
+sys.path.insert(0, "/tmp")
+import demo_pb2 as pb
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import grpc
@@ -19,6 +26,7 @@ routes = {
 }
 mode = {}
 captures = []
+payment_captures = []
 lock = threading.Lock()
 
 
@@ -39,9 +47,18 @@ class Proxy(grpc.GenericRpcHandler):
                         getattr(grpc.StatusCode, active["code"]),
                         "deterministic fixture failure",
                     )
+            payment = None
+            traceparent = dict(ctx.invocation_metadata()).get("traceparent", "")
+            trace_id = active.get("capture_payment_trace")
+            if (details.method == "/hipstershop.PaymentService/Charge" and trace_id
+                    and traceparent.split("-")[1:2] == [trace_id]):
+                amount = pb.ChargeRequest.FromString(request).amount
+                payment = {"trace_id": trace_id, "amount": {
+                    "currency_code": amount.currency_code,
+                    "units": str(amount.units), "nanos": amount.nanos}}
             with grpc.insecure_channel(routes[service]) as channel:
                 try:
-                    return channel.unary_unary(details.method)(
+                    response = channel.unary_unary(details.method)(
                         request,
                         metadata=ctx.invocation_metadata(),
                         timeout=(
@@ -50,7 +67,14 @@ class Proxy(grpc.GenericRpcHandler):
                             else 10
                         ),
                     )
+                    if payment is not None:
+                        with lock:
+                            payment_captures.append({**payment, "status": "OK"})
+                    return response
                 except grpc.RpcError as err:
+                    if payment is not None:
+                        with lock:
+                            payment_captures.append({**payment, "status": err.code().name})
                     ctx.abort(err.code(), "dependency failure")
 
         return grpc.unary_unary_rpc_method_handler(invoke)
@@ -90,6 +114,7 @@ class HTTP(BaseHTTPRequestHandler):
         if self.path == "/mode":
             with lock:
                 mode = json.loads(body or "{}")
+                payment_captures.clear()
             self.send_response(200)
             self.end_headers()
             self.wfile.write(b"{}")
@@ -97,6 +122,11 @@ class HTTP(BaseHTTPRequestHandler):
         self.reply({"content": "fixture", "details": {}})
 
     def do_GET(self):
+        if self.path == "/payment-captures":
+            with lock:
+                data = list(payment_captures)
+            self.reply(data)
+            return
         if self.path == "/captures":
             with lock:
                 data = list(captures)

@@ -65,6 +65,16 @@ and [focused results](LIFECYCLE-RESULTS.md) for the executed validation record.
 `npm test` in the currencyservice image includes exact numerical tests and a real
 gRPC server test, including signed int64 endpoints and overflow status codes.
 The full `run.py` scenario also asserts exact EUR checkout item/shipping totals
-with an independent Fraction oracle and passes that total to simulated payment.
+with an independent Fraction oracle and captures the actual CheckoutService
+Charge Money at the validation proxy, scoped to the order's trace ID. The original
+request is forwarded unchanged to real simulated payment; only Money/status are
+recorded, never card data. To run only this boundary check and its seven checkout
+application dependencies (plus Redis), run from the repository root:
+
+```powershell
+python workloads/trail-supply/validation/otel/run.py --only precision
+```
+
+The existing shutdown bound remains unchanged.
 See [precision results](PRECISION-RESULTS.md) for commands and outcomes, and
 [troubleshooting](../../docs/TROUBLESHOOTING.md) for rounding policy and limitations.

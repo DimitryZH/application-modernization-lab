@@ -170,10 +170,27 @@ The real server tests protobuf round trips and gRPC error codes.
 
 Checkout validation orders two USD 39 lanterns in EUR and independently computes
 the expected amounts using Python Fraction. It asserts item, shipping and total
-nanos, emptied cart, and acceptance of the same total by simulated payment.
+nanos and emptied cart. The validation proxy captures the actual CheckoutService
+Charge request for that order's trace ID and asserts Money `EUR 76.948252985`
+and a successful response from the real simulated PaymentService. The earlier
+separate PaymentService RPC did not verify this boundary and has been removed.
 The payment simulator validates card data and returns a UUID; it does not settle
 money or independently validate a banking ledger. Shipping's existing quote
 calculation and other services' arithmetic remain outside this focused change.
 Rates remain the existing static dataset, not live or accounting-grade rates.
 Sub-nano fractions are intentionally rounded; conversions need not round-trip
 exactly. Extended soak, release publication and downstream integration are excluded.
+
+
+### Review follow-up: aggregate shutdown timeout
+
+Two all-mode runs exceeded the existing 20-second unavailable-mode stop bound
+(20.78 s and 33.90 s); a focused run with identical application image IDs passed
+in 7.42 s. The timer covers Compose stopping ten services, not currencyservice
+alone. Shutdown handlers, time limits and lifecycle settings were unchanged by
+the numerical fix. Evidence supports a separate validation/runtime reliability
+finding, but does not prove its root cause or pre-existence: failed runs lack
+per-container timing/states because the assertion precedes diagnostic persistence.
+See the [review analysis and reliability handoff](../validation/otel/PRECISION-RESULTS.md)
+for evidence, uncertainty and required subsequent diagnostics. The failures remain
+recorded; a full reliability acceptance claim is deferred. No limit was weakened.

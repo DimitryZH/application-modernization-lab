@@ -11,10 +11,14 @@ parser.add_argument("--skip-build", action="store_true")
 parser.add_argument("--project")
 parser.add_argument(
     "--only",
-    choices=["full", "disabled", "unavailable", "refused", "redis"],
+    choices=["full", "disabled", "unavailable", "refused", "redis", "precision"],
     default=None,
 )
 args = parser.parse_args()
+services = (SERVICES if args.only != "precision" else {
+    "cartservice", "checkoutservice", "currencyservice", "productcatalogservice",
+    "shippingservice", "paymentservice", "emailservice",
+})
 project = args.project or "trail-supply-validation-" + uuid.uuid4().hex[:8]
 assert project.startswith(
     "trail-supply-validation-"
@@ -151,9 +155,11 @@ def stop_capture():
 try:
     check_redis(json.loads(compose("config", "--format", "json").stdout))
     if not args.skip_build:
-        compose("--profile", "load", "--profile", "tools", "build", timeout=1800)
+        compose("--profile", "load", "--profile", "tools", "build",
+                *([*sorted(services), "faults", "probe"] if args.only == "precision" else []),
+                timeout=1800)
     image_records = []
-    for service in sorted(SERVICES):
+    for service in sorted(services):
         tag = "trail-supply-validation-" + service + ":local"
         image = json.loads(
             subprocess.check_output(["docker", "image", "inspect", tag], text=True)
@@ -186,7 +192,7 @@ try:
         for directory in ["logs", "raw", "telemetry"]:
             (phase_root / directory).mkdir(parents=True, exist_ok=True)
         env["EVIDENCE_DIR"] = str(phase_root)
-        env["TELEMETRY_ENABLED"] = "false" if mode == "disabled" else "true"
+        env["TELEMETRY_ENABLED"] = "false" if mode in ("disabled", "precision") else "true"
         env["OTEL_ENDPOINT"] = (
             "http://faults:4319"
             if mode == "unavailable"
@@ -197,10 +203,11 @@ try:
             lambda *cmd: subprocess.run(["docker", *cmd], check=True, timeout=60),
             project,
         )
-        compose("up", "-d", "--no-build")
+        compose("up", "-d", "--no-build",
+                *([*sorted(services), "faults", "redis-cart"] if mode == "precision" else []))
         if mode == "full":
             capture("redis-cart")
-            for svc in sorted(SERVICES - {"loadgenerator"}):
+            for svc in sorted(services - {"loadgenerator"}):
                 capture(svc)
             scenario(mode)
             compose("--profile", "load", "up", "-d", "--no-build", "loadgenerator")
@@ -208,10 +215,10 @@ try:
             time.sleep(15)
             compose("stop", "-t", "15", "loadgenerator")
             start = time.monotonic()
-            compose("stop", "-t", "15", *sorted(SERVICES - {"loadgenerator"}))
+            compose("stop", "-t", "15", *sorted(services - {"loadgenerator"}))
             elapsed = time.monotonic() - start
             assert elapsed < 20, ("shutdown exceeded", elapsed)
-            for service in sorted(SERVICES):
+            for service in sorted(services):
                 container = compose("ps", "-a", "-q", service).stdout.strip()
                 if container:
                     state = json.loads(
@@ -248,11 +255,11 @@ try:
             no_application_export(phase_root)
         if mode != "full":
             started = time.monotonic()
-            compose("stop", "-t", "15", *sorted(SERVICES - {"loadgenerator"}))
+            compose("stop", "-t", "15", *sorted(services - {"loadgenerator"}))
             elapsed = time.monotonic() - started
             assert elapsed < 20, ("shutdown exceeded", mode, elapsed)
             shutdown_states = {}
-            for service in sorted(SERVICES - {"loadgenerator"}):
+            for service in sorted(services - {"loadgenerator"}):
                 container = compose("ps", "-a", "-q", service).stdout.strip()
                 state = json.loads(
                     subprocess.check_output(
