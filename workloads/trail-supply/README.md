@@ -1,5 +1,7 @@
 # Trail Supply — Outdoor Equipment Store
 
+Current versioned baseline and accepted evidence: [platform handoff](docs/PLATFORM-HANDOFF.md).
+
 A fictional outdoor storefront built on the existing Go HTML templates and
 microservice architecture. **Gear up. Get outside.**
 
@@ -23,7 +25,7 @@ consumer adoption.
   selected-revision planner; Redis remains external.
 - [Runtime](docs/RUNTIME.md), [telemetry](docs/TELEMETRY.md), [Redis](docs/REDIS.md).
 - [Troubleshooting](docs/TROUBLESHOOTING.md): gRPC connection retention, focused
-  regression coverage and pending reliability acceptance.
+  regression coverage and completed reliability acceptance.
 - [Assets](docs/ASSETS.md): owner-provided ChatGPT-generated graphics, exact mapping
   and delivery sizes; no external image/font/CDN dependency.
 - [Validation](docs/VALIDATION.md) / [current results](validation/STOREFRONT-RESULTS.md):
