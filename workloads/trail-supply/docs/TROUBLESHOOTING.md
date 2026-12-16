@@ -205,3 +205,13 @@ for blockers and execution gates. Matrix diagnostics are persisted under
 timestamped logs before attributing latency to a service. Docker message order
 does not establish per-service latency. Cleanup success is not shutdown acceptance.
 Preserve failed output and use unique projects for reruns.
+
+A controlled Issue #35 reproduction localized a 43.572-second aggregate stop to
+post-process Docker teardown while Docker Scout consumed substantial host CPU/RAM.
+The same eleven images passed the full matrix after Scout exited naturally
+(full-mode stop 2.251 seconds). Application exits were normal in both runs.
+The matrix and soak now wait for two Scout-free Windows samples before traffic;
+the bounded preflight writes host-activity.json. Keep other validation/build work
+idle as well. Do not disable security analysis or relax the 20-second threshold.
+This mechanism does not retroactively prove the cause of older failures that
+lack per-container evidence; their original status remains unchanged.

@@ -7,11 +7,11 @@ unique `trail-supply-validation-*` projects, focused Redis runs use
 `trail-supply-redis-*`. Service IDs and telemetry namespace stay unchanged.
 
 Historical results are linked in [source lineage](../../docs/UPSTREAM.md); no
-copied result file establishes Trail Supply acceptance. New builds and runtime
-checks have not yet been executed. The pinned Redis canonical mirror retains its
+copied result file establishes Trail Supply acceptance. Current local execution results and the pending six-hour approval gate are recorded
+in [reliability acceptance](RELIABILITY-RESULTS.md). The pinned Redis canonical mirror retains its
 inherited pending publication/equality/attestation prerequisites.
 
-## Reproduction after runtime approval
+## Reproduction
 
 Requires a running local Docker Linux/amd64 engine, Compose v2, Python, Git,
 registry/package access and capacity for eleven source builds. From repo root:
@@ -24,7 +24,7 @@ python workloads/trail-supply/validation/otel/unit.py
 
 `run.py` builds locally, runs shopping/RPC/failure/concurrency/sampling/exporter/
 shutdown checks, records image labels and source fingerprints, and cleans up its
-own project. `--only full|disabled|unavailable|refused|redis` narrows scope;
+own project. `--only full|disabled|unavailable|refused|redis|precision` narrows scope;
 `--skip-build` still rejects stale image labels. Outputs remain under ignored
 `output/<project>/`. No runner publishes images or modifies the canonical manifest.
 
@@ -78,3 +78,15 @@ python workloads/trail-supply/validation/otel/run.py --only precision
 The existing shutdown bound remains unchanged.
 See [precision results](PRECISION-RESULTS.md) for commands and outcomes, and
 [troubleshooting](../../docs/TROUBLESHOOTING.md) for rounding policy and limitations.
+
+
+## Reliability acceptance and extended soak
+
+See [reliability preparation and results](RELIABILITY-RESULTS.md) for the tested
+revision, image identities, resource budget, thresholds and approval gate.
+The versioned soak harness is soak/soak.py. Its --smoke profile is bounded to
+65 monotonic seconds per client; it never establishes six-hour acceptance.
+Six-hour execution requires explicit owner approval and --prepared-images from
+a completed passing smoke on the identical committed source/harness.
+Windows matrix/soak preflight waits for Docker Scout to finish without changing
+security settings. Keep other host workloads idle; shutdown must remain below 20 s.

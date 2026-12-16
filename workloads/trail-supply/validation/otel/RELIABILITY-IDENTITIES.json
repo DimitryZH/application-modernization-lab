@@ -1,0 +1,343 @@
+{
+  "relatedIssue": 35,
+  "status": "BOUNDED_PASS_SIX_HOUR_AWAITING_OWNER_APPROVAL",
+  "qualifiedRevision": "eb59779ba762beef689117741dadeb51e4c0b7ca",
+  "applicationInputSha256": "c193e93f47cd9878c19db7602a0b5d4626d32569df430a7c35d5124b7966eacd",
+  "applicationInputCount": 215,
+  "applicationInputsEqualCanonicalBuildRevision": "3aba199c5217abebfbbe9416f2dd3546191ea49f",
+  "platform": "linux/amd64",
+  "matrixImages": [
+    {
+      "service": "adservice",
+      "tag": "trail-supply-validation-adservice:local",
+      "id": "sha256:d1dc591c7cf586f34f9f7d5832d9411cd31ae3f5b249dfa23d43f0639baf69c6",
+      "platform": "linux/amd64"
+    },
+    {
+      "service": "cartservice",
+      "tag": "trail-supply-validation-cartservice:local",
+      "id": "sha256:dbd7f97ee3ee0dba434a4076cf4e11544b3ae8704372fd5ef39500cc91e66754",
+      "platform": "linux/amd64"
+    },
+    {
+      "service": "checkoutservice",
+      "tag": "trail-supply-validation-checkoutservice:local",
+      "id": "sha256:90cfb83002f01fbafa348ffd6bb875b93f416c565120e144330e489e0a6a6e20",
+      "platform": "linux/amd64"
+    },
+    {
+      "service": "currencyservice",
+      "tag": "trail-supply-validation-currencyservice:local",
+      "id": "sha256:300a5e659303b26b9d4d04811636a65ffd43344331b9f5d3424ae393ad2916c4",
+      "platform": "linux/amd64"
+    },
+    {
+      "service": "emailservice",
+      "tag": "trail-supply-validation-emailservice:local",
+      "id": "sha256:3dfb46aa2acaa7c76784dfecaddaea9c581f9944ed52b1bd4cf90f2b22b7e0e9",
+      "platform": "linux/amd64"
+    },
+    {
+      "service": "frontend",
+      "tag": "trail-supply-validation-frontend:local",
+      "id": "sha256:8ec657debb4d5f4590e64d22bd62fdf152cecc7d53527e7069ca8b5ad6f51134",
+      "platform": "linux/amd64"
+    },
+    {
+      "service": "loadgenerator",
+      "tag": "trail-supply-validation-loadgenerator:local",
+      "id": "sha256:91157ec54a9704f01538799e85b2c3d704063d8b6846ce96653ced113995ac8c",
+      "platform": "linux/amd64"
+    },
+    {
+      "service": "paymentservice",
+      "tag": "trail-supply-validation-paymentservice:local",
+      "id": "sha256:574d65f9d46be02c3f39ff0bf1d108fa54be823f1339ff47ea81b5d0a0cddfcc",
+      "platform": "linux/amd64"
+    },
+    {
+      "service": "productcatalogservice",
+      "tag": "trail-supply-validation-productcatalogservice:local",
+      "id": "sha256:5453112293f34ca38bdde986746eefc824497c7982a5d46cc30793dd42c67af4",
+      "platform": "linux/amd64"
+    },
+    {
+      "service": "recommendationservice",
+      "tag": "trail-supply-validation-recommendationservice:local",
+      "id": "sha256:6ec405d2daa2f8ff8ef6f0f1357a8d63e828ba7680636c40c5ab46127ad6dc48",
+      "platform": "linux/amd64"
+    },
+    {
+      "service": "shippingservice",
+      "tag": "trail-supply-validation-shippingservice:local",
+      "id": "sha256:d43532ddb654816b0038b4e1d4d3d58622e503265a94fac5ad3d678dbfcbab38",
+      "platform": "linux/amd64"
+    }
+  ],
+  "canonicalBuild": {
+    "sourceRevision": "3aba199c5217abebfbbe9416f2dd3546191ea49f",
+    "images": [
+      {
+        "service": "adservice",
+        "id": "sha256:5291e7fe147fe48418289332cfeb8b62cf38f7bbce637ee2529acd6290b1d14e"
+      },
+      {
+        "service": "cartservice",
+        "id": "sha256:62ec615f91694460055fdc9e8ab423737a42fe7e097e80f6634041d746566df9"
+      },
+      {
+        "service": "checkoutservice",
+        "id": "sha256:a173dd99bb5d03adfc305c834f9ff745ce72837c1f3ab44bb7544afc1fd7fab1"
+      },
+      {
+        "service": "currencyservice",
+        "id": "sha256:820d34760dbe8f0c13c91d342953249c3eb73cbc6f39c6120ce8d680be34f3b3"
+      },
+      {
+        "service": "emailservice",
+        "id": "sha256:bef1b33a05b46716341826ed5b0ad928ffde002afd17ee9d80b65fe3ae0cfd56"
+      },
+      {
+        "service": "frontend",
+        "id": "sha256:d8f51304fc03cd49ffca21519e91c94e707a14cdeeedd547a4af29dc27a94ccc"
+      },
+      {
+        "service": "loadgenerator",
+        "id": "sha256:41befe82f321c27795361813389f6c59d38f49a8072e4a3b93656447d0816091"
+      },
+      {
+        "service": "paymentservice",
+        "id": "sha256:e723108f99d787d5fc5967c73c8b570e7b67eb633a44923e0d2f4c313fbd27f1"
+      },
+      {
+        "service": "productcatalogservice",
+        "id": "sha256:5178fe3bb06023480fbb640169d916635498076b4d05599df0d7a9eac3c28696"
+      },
+      {
+        "service": "recommendationservice",
+        "id": "sha256:2ffeedbf9707f7efae4ecf62794b3c115634c89a0c1adae92bde449be2ce8a64"
+      },
+      {
+        "service": "shippingservice",
+        "id": "sha256:e7209173aedb7d914a910aefba06e748b818623bea0b826ec24abe633fa5e2c7"
+      }
+    ]
+  },
+  "matrixShutdownSeconds": {
+    "disabled": 2.729296,
+    "full": 7.068464,
+    "redis": 6.39783,
+    "refused": 5.006709,
+    "unavailable": 6.055396
+  },
+  "focusedUnavailableShutdownSeconds": 5.178464700002223,
+  "sameImageFocusedComparison": true,
+  "telemetry": {
+    "spans": 2387,
+    "correlatedLogs": 2971,
+    "serviceCount": 11,
+    "checks": [
+      "full",
+      "direct RPC coverage",
+      "exact EUR checkout-to-payment boundary",
+      "payment-failure",
+      "shipping-failure",
+      "email-failure",
+      "cart-clear-failure",
+      "ad timeout fallback",
+      "recommendation fallback",
+      "deterministic error RPCs",
+      "deadline",
+      "20 concurrent requests",
+      "optional outbound HTTP propagation"
+    ],
+    "redAgreement": true,
+    "timestampSeverityMapping": true
+  },
+  "shutdownInvestigation": {
+    "failedRun": "trail-supply-validation-35-final",
+    "failedSeconds": 43.572437900002114,
+    "sameImageControlRun": "trail-supply-validation-35-quiescent",
+    "controlSeconds": 2.2514064999995753,
+    "historicalFailuresRetainOriginalStatus": true
+  },
+  "hostPreflight": {
+    "status": "QUIET",
+    "seconds": 292.15198710002005
+  },
+  "unitRunnerChecks": 13,
+  "preparedExperimentSha256": "694faa8208a08196f1d8f5bad5c2540379ae956ac678dcdd43fed4b0fbae3c41",
+  "soakPreparedRun": "aml-trail-repaired-smoke-99826ec7",
+  "soakPreparedImages": {
+    "currencyservice": "sha256:3ee0215ceb3b5f36f1d56ccc6164e7c92fbd16f5339a931a9f6b9b901b73213e",
+    "paymentservice": "sha256:762a38438a7863159aadefa5b4638e729efc9c1f8422946483ed3c5cb9aee5cc",
+    "healthClient": "sha256:2b69ca3005a76bf32d59bd901f4e76df37c05ab2d729167e7b67179bf0d819aa"
+  },
+  "soakHarnessSha256": {
+    "../host_activity.py": "d2b2a1585cacc241f48759ab905aec7af71224d71ec69264844b65afe97dda0c",
+    "../test_host_activity.py": "6a839c8fa096ee917ac24a5d38805d7d2bd5faae89fefe2d65c6d3818edffddc",
+    "test_prepared.py": "2657a8ec7d576b59a3a7a1679526d6d6726a057274ccb71743e8694f95fd7d1a",
+    "cleanup.py": "092324ac415ae7a214edb7d973b4bff1def6b03970a82da6f0da0d4550db0a03",
+    "test_cleanup.py": "5d07c24d2c3fc854f65b0b9dc07d85a68e90e74645ad6e9e7454f86da8ea9a9b",
+    "soak.py": "cd59eca3d5f79acdf2bf0e5d1fbb7a7d65d06e71b628031425bccd6f15ec609d",
+    "acceptance.py": "6ee9d6e2b3155ba029549326cfd4a3353323c3404d1bf257909a294da88e6ff2",
+    "test_acceptance.py": "4890170c8e679b890b00682ff596a8af2e9566735f1a8fd6c1774820e6fccb15",
+    "client.cjs": "73bb6918de57a696f494d3bf3366f3a8f135e2d9ec54469486b08cc1ea0d9636",
+    "preload.cjs": "cd9987eb4ab1ed818aea04ef4d4d21b1cbfefd057376cf3844f73800d71f5d89",
+    "clock-step.cjs": "de26efb5aef64fbd4660e1325a18009028b39ec17afdeaa66c5daf21d3058c31",
+    "go-probe/probe.go": "34a965b70c0ad39ed305b4c03f486567a8841335aa3653b2917a7a80b21000ee",
+    "go-probe/Dockerfile": "b7fcfd157c3a18e0609af15c53598265186974ee7b1dc8f3532e0a6a4bf237c7",
+    "go-probe/go.mod": "2b4af9e8313fad7686d17b6d3be33fcfba71cee83b32096f100af5806d1f89f8",
+    "go-probe/go.sum": "a2b83188bec499cff294ace77b2fbef24f18e37a32c820f8befc858e26d550ab"
+  },
+  "boundedSoakServices": {
+    "currencyservice": {
+      "maxActiveSessions": 6,
+      "rssMiB": [
+        45.45703125,
+        64.8046875,
+        64.8046875
+      ],
+      "maxSampleGapSeconds": 30.093658622,
+      "runningBeforeCleanup": true,
+      "oomKilled": false,
+      "activeSessionsAfterClients": 0,
+      "cgroupPeakBytes": 22773760,
+      "restarts": 0
+    },
+    "paymentservice": {
+      "maxActiveSessions": 6,
+      "rssMiB": [
+        45.8046875,
+        65.03125,
+        65.03125
+      ],
+      "maxSampleGapSeconds": 30.104305336,
+      "runningBeforeCleanup": true,
+      "oomKilled": false,
+      "activeSessionsAfterClients": 0,
+      "cgroupPeakBytes": 23392256,
+      "restarts": 0
+    }
+  },
+  "boundedSoakClients": [
+    {
+      "kind": "health",
+      "status": "PASS",
+      "exitCode": 0,
+      "result": {
+        "client": "Go DialContext/Check/Close",
+        "clockSource": "Go time.Since monotonic",
+        "codes": {},
+        "concurrencyBound": 2,
+        "durationSeconds": 65.008592149,
+        "errors": 0,
+        "expectedDurationSeconds": 65,
+        "goVersion": "go1.24.3",
+        "grpcGoVersion": "1.71.0",
+        "intervalMs": 10000,
+        "requests": 13,
+        "scenario": "B",
+        "service": "currencyservice",
+        "validated": 13
+      }
+    },
+    {
+      "kind": "business",
+      "status": "PASS",
+      "exitCode": 0,
+      "result": {
+        "scenario": "E",
+        "service": "currencyservice",
+        "durationSeconds": 65.01619312,
+        "requests": 646,
+        "errors": 0,
+        "validated": 646,
+        "codes": {},
+        "maxClientRss": 63516672,
+        "concurrencyBound": 1,
+        "intervalMs": 100,
+        "clockSource": "process.hrtime.bigint",
+        "expectedDurationSeconds": 65
+      }
+    },
+    {
+      "kind": "health",
+      "status": "PASS",
+      "exitCode": 0,
+      "result": {
+        "client": "Go DialContext/Check/Close",
+        "clockSource": "Go time.Since monotonic",
+        "codes": {},
+        "concurrencyBound": 2,
+        "durationSeconds": 65.012925059,
+        "errors": 0,
+        "expectedDurationSeconds": 65,
+        "goVersion": "go1.24.3",
+        "grpcGoVersion": "1.71.0",
+        "intervalMs": 10000,
+        "requests": 13,
+        "scenario": "B",
+        "service": "paymentservice",
+        "validated": 13
+      }
+    },
+    {
+      "kind": "business",
+      "status": "PASS",
+      "exitCode": 0,
+      "result": {
+        "scenario": "E",
+        "service": "paymentservice",
+        "durationSeconds": 65.02100680299999,
+        "requests": 643,
+        "errors": 0,
+        "validated": 643,
+        "codes": {},
+        "maxClientRss": 63168512,
+        "concurrencyBound": 1,
+        "intervalMs": 100,
+        "clockSource": "process.hrtime.bigint",
+        "expectedDurationSeconds": 65
+      }
+    }
+  ],
+  "preparedImageReuseRun": "aml-trail-repaired-smoke-56d81fb2",
+  "boundedFailurePaths": [
+    {
+      "scenario": "interrupt-final",
+      "run": "aml-trail-repaired-smoke-50ff9019",
+      "observedStatus": "INCOMPLETE",
+      "exitCode": 1
+    },
+    {
+      "scenario": "client-failure-final",
+      "run": "aml-trail-repaired-smoke-0da4cc6f",
+      "observedStatus": "FAIL",
+      "exitCode": 1
+    }
+  ],
+  "sixHourStarted": false,
+  "sixHourRssGrowthCriterionEvaluated": false,
+  "thresholds": {
+    "shutdownSecondsExclusive": 20,
+    "clientDurationSeconds": 21600,
+    "maxActiveHttp2Sessions": 32,
+    "maxSampleGapSeconds": 90,
+    "maxLateRssMeanGrowthMiB": 16,
+    "containerMemoryMiB": 128,
+    "containerCpuLimit": 0.2,
+    "containerPidsLimit": 128
+  },
+  "limitations": [
+    "Historical shutdown failures lack causal evidence and retain their failure status.",
+    "Windows Scout guard is not general host resource isolation.",
+    "Six-hour acceptance is pending owner approval and execution.",
+    "Release publication, downstream integration and live GKE acceptance are excluded."
+  ],
+  "matrixSourceLabel": "eb59779ba762beef689117741dadeb51e4c0b7ca.c193e93f47cd",
+  "applicationInputMethod": "SHA256 of sorted repository-relative UTF-8 paths followed by raw source bytes, no separator; LF checkout",
+  "rawEvidenceManifest": "output/qualification-35-gated/EVIDENCE-SHA256.json",
+  "rawEvidenceManifestSha256": "147231671a5cacc6265e44fa82816b027cb7d04258512bfc86322e972940e0e9",
+  "validationDate": "2026-12-15 (America/Toronto)"
+}
