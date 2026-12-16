@@ -194,3 +194,14 @@ per-container timing/states because the assertion precedes diagnostic persistenc
 See the [review analysis and reliability handoff](../validation/otel/PRECISION-RESULTS.md)
 for evidence, uncertainty and required subsequent diagnostics. The failures remain
 recorded; a full reliability acceptance claim is deferred. No limit was weakened.
+
+
+## Issue #35 shutdown evidence
+
+See [reliability acceptance preparation](../validation/otel/RELIABILITY-RESULTS.md)
+for blockers and execution gates. Matrix diagnostics are persisted under
+`validation/otel/output/<project>/shutdown-<mode>/` before checking the unchanged
+20-second threshold. Compare shutdown.json, containers.json, events.jsonl and
+timestamped logs before attributing latency to a service. Docker message order
+does not establish per-service latency. Cleanup success is not shutdown acceptance.
+Preserve failed output and use unique projects for reruns.

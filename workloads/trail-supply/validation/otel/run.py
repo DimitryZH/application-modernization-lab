@@ -1,6 +1,9 @@
 """Run from any directory with Python 3 and Docker Compose. No host SDKs required."""
 
 import hashlib
+if not __debug__:
+    raise SystemExit("Optimized Python execution is unsupported: acceptance assertions must remain enabled.")
+from shutdown import stop_application
 import argparse, json, os, pathlib, socket, subprocess, sys, threading, time, uuid
 from assertions import validate, SERVICES
 from redis_contract import check as check_redis, prepare_data, no_application_export
@@ -214,31 +217,8 @@ try:
             capture("loadgenerator")
             time.sleep(15)
             compose("stop", "-t", "15", "loadgenerator")
-            start = time.monotonic()
-            compose("stop", "-t", "15", *sorted(services - {"loadgenerator"}))
-            elapsed = time.monotonic() - start
-            assert elapsed < 20, ("shutdown exceeded", elapsed)
-            for service in sorted(services):
-                container = compose("ps", "-a", "-q", service).stdout.strip()
-                if container:
-                    state = json.loads(
-                        subprocess.check_output(
-                            [
-                                "docker",
-                                "inspect",
-                                "--format",
-                                "{{json .State}}",
-                                container,
-                            ],
-                            text=True,
-                        )
-                    )
-                    assert state["ExitCode"] in (0, 143), (
-                        "abnormal shutdown",
-                        service,
-                        state,
-                    )
-
+            stop_application(compose, services - {"loadgenerator"}, project,
+                             root / "shutdown-full", mode)
             time.sleep(3)
             compose("stop", "-t", "15", "redis-cart")
             stop_capture()
@@ -254,32 +234,8 @@ try:
             time.sleep(3)
             no_application_export(phase_root)
         if mode != "full":
-            started = time.monotonic()
-            compose("stop", "-t", "15", *sorted(services - {"loadgenerator"}))
-            elapsed = time.monotonic() - started
-            assert elapsed < 20, ("shutdown exceeded", mode, elapsed)
-            shutdown_states = {}
-            for service in sorted(services - {"loadgenerator"}):
-                container = compose("ps", "-a", "-q", service).stdout.strip()
-                state = json.loads(
-                    subprocess.check_output(
-                        ["docker", "inspect", "--format", "{{json .State}}", container],
-                        text=True,
-                    )
-                )
-                assert state["ExitCode"] in (0, 143), (
-                    "abnormal shutdown",
-                    mode,
-                    service,
-                    state,
-                )
-                shutdown_states[service] = {
-                    "exit_code": state["ExitCode"],
-                    "oom_killed": state["OOMKilled"],
-                }
-            (root / ("shutdown-" + mode + ".json")).write_text(
-                json.dumps({"seconds": elapsed, "services": shutdown_states}, indent=2)
-            )
+            stop_application(compose, services - {"loadgenerator"}, project,
+                             root / ("shutdown-" + mode), mode)
             if mode in ("disabled", "unavailable", "refused"):
                 time.sleep(3)
                 no_application_export(phase_root)

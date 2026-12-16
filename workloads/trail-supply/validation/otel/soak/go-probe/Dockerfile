@@ -1,0 +1,7 @@
+FROM golang:1.24.3-alpine AS build
+WORKDIR /probe
+COPY go.mod go.sum probe.go ./
+RUN CGO_ENABLED=0 go build -mod=readonly -o /probe-client ./probe.go
+FROM scratch
+COPY --from=build /probe-client /probe-client
+ENTRYPOINT ["/probe-client"]
