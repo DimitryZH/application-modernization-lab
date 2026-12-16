@@ -4,6 +4,7 @@ import hashlib
 if not __debug__:
     raise SystemExit("Optimized Python execution is unsupported: acceptance assertions must remain enabled.")
 from shutdown import stop_application
+from host_activity import wait_for_scout
 import argparse, json, os, pathlib, socket, subprocess, sys, threading, time, uuid
 from assertions import validate, SERVICES
 from redis_contract import check as check_redis, prepare_data, no_application_export
@@ -185,6 +186,7 @@ try:
             {"source": env["SOURCE_REVISION"], "images": image_records}, indent=2
         )
     )
+    wait_for_scout(root / "host-activity.json")
     modes = (
         [args.only]
         if args.only

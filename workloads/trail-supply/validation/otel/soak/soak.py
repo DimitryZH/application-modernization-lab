@@ -7,6 +7,8 @@ sys.stdout.reconfigure(encoding='utf-8');sys.stderr.reconfigure(encoding='utf-8'
 H=pathlib.Path(__file__).resolve().parent
 ROOT=H.parents[4]
 WORKLOAD=H.parents[2]
+sys.path.insert(0,str(H.parent))
+from host_activity import wait_for_scout
 PORTS={'currencyservice':7000,'paymentservice':50051}
 class ApplicationFailure(Exception):pass
 def now():return datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00','Z')
@@ -89,7 +91,7 @@ def main():
   head=cmd(['git','rev-parse','HEAD']).stdout.strip()
   if cmd(['git','status','--porcelain']).stdout.strip():raise RuntimeError('Clean committed checkout required')
   identity={'head':head,'files':{str(p.relative_to(ROOT)).replace('\\','/'):digest(p) for service in PORTS for p in (WORKLOAD/'src'/service).rglob('*') if p.is_file() and 'node_modules' not in p.parts}}
-  files=['test_prepared.py','cleanup.py','test_cleanup.py','soak.py','acceptance.py','test_acceptance.py','client.cjs','preload.cjs','clock-step.cjs','go-probe/probe.go','go-probe/Dockerfile','go-probe/go.mod','go-probe/go.sum']
+  files=['../host_activity.py','../test_host_activity.py','test_prepared.py','cleanup.py','test_cleanup.py','soak.py','acceptance.py','test_acceptance.py','client.cjs','preload.cjs','clock-step.cjs','go-probe/probe.go','go-probe/Dockerfile','go-probe/go.mod','go-probe/go.sum']
   harness_hashes={rel:digest(H/rel) for rel in files};frozen();checks_frozen=True
   save(out/'identity.json',identity);save(out/'harness-sha256.json',harness_hashes)
   p=power();save(out/'power-start.json',p)
@@ -122,6 +124,7 @@ def main():
      if cmd(['docker','run','--rm','--network','none','--entrypoint','sha256sum',image,'/usr/src/app/'+pathlib.Path(rel).name]).stdout.split()[0]!=v:raise RuntimeError('Image/source mismatch: '+rel)
   config={**oldconfig,'run':run,'durationSeconds':duration,'smoke':args.smoke,'scope':'short_validation' if args.smoke else 'six_hour_acceptance','probeImage':probe_image,'durationAuthority':'Each client monotonic elapsed: Go time.Since / Node process.hrtime.bigint. Independent host monotonic clock is only an orchestration watchdog. Never subtract UTC timestamps for duration decisions.','waitPolicy':'Wait for all four natural client exits; no cleanup based on wall-clock six-hour boundary','watchdogGraceSeconds':max(60,duration*.1),'rpcCountTolerance':'90%-110% of target cadence, plus 2 requests upper boundary allowance','smokeDateNowStepMs':3600000 if args.smoke else 0}
   save(out/'experiment.json',config)
+  wait_for_scout(out/'host-activity.json');frozen()
   cmd(['docker','network','create','--internal','--label','aml.memory.run='+run,run]);network=True
   for service,port in PORTS.items():
    dest=out/'B'/service;dest.mkdir(parents=True);name=run+'-'+service
