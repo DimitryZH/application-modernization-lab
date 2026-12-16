@@ -1,6 +1,6 @@
 """Isolated B+E soak candidate; bounded Docker validation required before acceptance. Per-client monotonic clocks are duration authorities."""
 if not __debug__:raise SystemExit('Acceptance assertions must remain enabled')
-import argparse,ctypes,datetime,hashlib,json,os,pathlib,statistics,subprocess,sys,time,traceback,uuid
+import argparse,ctypes,datetime,hashlib,json,os,pathlib,signal,statistics,subprocess,sys,time,traceback,uuid
 from acceptance import validate_client
 from cleanup import cleanup_resources
 sys.stdout.reconfigure(encoding='utf-8');sys.stderr.reconfigure(encoding='utf-8')
@@ -30,6 +30,9 @@ def power():
  return {'ACLineStatus':s.ACLineStatus,'BatteryLifePercent':s.BatteryLifePercent}
 
 def main():
+ def interrupted(signum, frame):raise KeyboardInterrupt(f'Interrupted by signal {signum}')
+ signal.signal(signal.SIGTERM,interrupted)
+ if hasattr(signal,'SIGBREAK'):signal.signal(signal.SIGBREAK,interrupted)
  parser=argparse.ArgumentParser();parser.add_argument('--smoke',action='store_true');parser.add_argument('--approved-six-hour',action='store_true');parser.add_argument('--smoke-interrupt-after',type=float);parser.add_argument('--smoke-kill-client-after',type=float);args=parser.parse_args()
  if not args.smoke and (args.smoke_interrupt_after is not None or args.smoke_kill_client_after is not None):parser.error('Fault injection requires --smoke')
  if not args.smoke and not args.approved_six_hour:parser.error('Owner approval required; pass --approved-six-hour only after approval')
