@@ -7,7 +7,7 @@ unique `trail-supply-validation-*` projects, focused Redis runs use
 `trail-supply-redis-*`. Service IDs and telemetry namespace stay unchanged.
 
 Historical results are linked in [source lineage](../../docs/UPSTREAM.md); no
-copied result file establishes Trail Supply acceptance. Current local execution results and the pending six-hour approval gate are recorded
+copied result file establishes Trail Supply acceptance. Current local execution results, including the completed six-hour soak, are recorded
 in [reliability acceptance](RELIABILITY-RESULTS.md). The pinned Redis canonical mirror retains its
 inherited pending publication/equality/attestation prerequisites.
 

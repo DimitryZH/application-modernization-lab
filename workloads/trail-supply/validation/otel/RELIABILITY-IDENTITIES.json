@@ -1,6 +1,6 @@
 {
   "relatedIssue": 35,
-  "status": "BOUNDED_PASS_SIX_HOUR_RUNNING",
+  "status": "BOUNDED_AND_SIX_HOUR_PASS",
   "qualifiedRevision": "eb59779ba762beef689117741dadeb51e4c0b7ca",
   "applicationInputSha256": "c193e93f47cd9878c19db7602a0b5d4626d32569df430a7c35d5124b7966eacd",
   "applicationInputCount": 215,
@@ -318,7 +318,7 @@
     }
   ],
   "sixHourStarted": true,
-  "sixHourRssGrowthCriterionEvaluated": false,
+  "sixHourRssGrowthCriterionEvaluated": true,
   "thresholds": {
     "shutdownSecondsExclusive": 20,
     "clientDurationSeconds": 21600,
@@ -332,7 +332,7 @@
   "limitations": [
     "Historical shutdown failures lack causal evidence and retain their failure status.",
     "Windows Scout guard is not general host resource isolation.",
-    "Six-hour acceptance is pending natural completion and final evidence verification.",
+    "Six-hour acceptance applies to the established local traffic/resource profile; higher churn and live GKE behavior remain outside this result.",
     "Release publication, downstream integration and live GKE acceptance are excluded."
   ],
   "matrixSourceLabel": "eb59779ba762beef689117741dadeb51e4c0b7ca.c193e93f47cd",
@@ -343,12 +343,120 @@
   "sixHourOwnerApprovalReceived": true,
   "sixHourRun": {
     "run": "aml-trail-repaired-soak-98ab71e1",
-    "status": "RUNNING",
+    "status": "PASS",
     "startedUtc": "2026-12-16T04:58:38.400193Z",
     "requestedClientDurationSeconds": 21600,
     "approximateClientFinishUtc": "2026-12-16T10:58:38.400193+00:00",
     "preparedImagesMatched": true,
     "harnessHashesMatched": true,
-    "completionPending": true
-  }
+    "completionPending": false,
+    "endedUtc": "2026-12-16T10:58:04.721448Z",
+    "fullSixHourAcceptance": true,
+    "independentAuditPassed": true,
+    "clients": {
+      "currencyservice-health": {
+        "durationSeconds": 21600.007807728,
+        "requests": 4320,
+        "validated": 4320,
+        "errors": 0,
+        "exitCode": 0,
+        "clockSource": "Go time.Since monotonic",
+        "checkpoints": 721,
+        "maxCheckpointGapSeconds": 30.010088685
+      },
+      "currencyservice-business": {
+        "durationSeconds": 21600.008938885,
+        "requests": 215662,
+        "validated": 215662,
+        "errors": 0,
+        "exitCode": 0,
+        "clockSource": "process.hrtime.bigint",
+        "checkpoints": 721,
+        "maxCheckpointGapSeconds": 30.001836967998315
+      },
+      "paymentservice-health": {
+        "durationSeconds": 21600.007530419,
+        "requests": 4320,
+        "validated": 4320,
+        "errors": 0,
+        "exitCode": 0,
+        "clockSource": "Go time.Since monotonic",
+        "checkpoints": 721,
+        "maxCheckpointGapSeconds": 30.01260941
+      },
+      "paymentservice-business": {
+        "durationSeconds": 21600.011108261002,
+        "requests": 215669,
+        "validated": 215669,
+        "errors": 0,
+        "exitCode": 0,
+        "clockSource": "process.hrtime.bigint",
+        "checkpoints": 721,
+        "maxCheckpointGapSeconds": 30.00162766199901
+      }
+    },
+    "services": {
+      "currencyservice": {
+        "samples": 722,
+        "maxRssMiB": 75.375,
+        "finalRssMiB": 73.9375,
+        "earlyMeanRssMiB": 72.03625,
+        "lateMeanRssMiB": 74.09613894628099,
+        "lateMeanGrowthMiB": 2.059888946280992,
+        "earlySamples": 100,
+        "lateSamples": 121,
+        "maxActiveSessions": 6,
+        "finalHttp2": {
+          "created": 4321,
+          "closed": 4321,
+          "active": 0,
+          "maxActive": 6,
+          "streams": 219982
+        },
+        "maxSampleGapSeconds": 30.080394286,
+        "serverMonotonicSpanSeconds": 21626.691152927,
+        "maxSampledCgroupBytes": 96301056,
+        "shutdownExitCode": 0,
+        "oom": false,
+        "restarts": 0
+      },
+      "paymentservice": {
+        "samples": 722,
+        "maxRssMiB": 74.87890625,
+        "finalRssMiB": 73.55078125,
+        "earlyMeanRssMiB": 71.906796875,
+        "lateMeanRssMiB": 73.60850335743801,
+        "lateMeanGrowthMiB": 1.7017064824380128,
+        "earlySamples": 100,
+        "lateSamples": 121,
+        "maxActiveSessions": 6,
+        "finalHttp2": {
+          "created": 4321,
+          "closed": 4321,
+          "active": 0,
+          "maxActive": 6,
+          "streams": 219989
+        },
+        "maxSampleGapSeconds": 30.096012454,
+        "serverMonotonicSpanSeconds": 21626.469218538,
+        "maxSampledCgroupBytes": 41566208,
+        "shutdownExitCode": 0,
+        "oom": false,
+        "restarts": 0
+      }
+    },
+    "containerObservations": 703,
+    "totalValidatedRpcs": 439971,
+    "hostMonotonicElapsedSeconds": 21563.5034498,
+    "clockAuthority": "Each client monotonic clock; host elapsed is independent orchestration evidence and is not substituted for client duration",
+    "cleanupSuccessful": true,
+    "ownedContainersRemaining": 0,
+    "ownedNetworkRemaining": false,
+    "sleepInhibitionReleased": true,
+    "rawEvidenceManifest": "output/six-hour-35-98ab71e1-final/EVIDENCE-SHA256.json",
+    "rawEvidenceManifestSha256": "7aa13f4b3d5a8bfe6e9e381462f843d8888fe17e4b692f0b1aa1a7813caf483a",
+    "rawEvidenceFiles": 63,
+    "rawEvidenceBytes": 453561571
+  },
+  "sixHourVerifiedDate": "2026-12-16 (America/Toronto)"
 }

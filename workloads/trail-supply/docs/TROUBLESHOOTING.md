@@ -215,3 +215,10 @@ the bounded preflight writes host-activity.json. Keep other validation/build wor
 idle as well. Do not disable security analysis or relax the 20-second threshold.
 This mechanism does not retroactively prove the cause of older failures that
 lack per-container evidence; their original status remains unchanged.
+
+The owner-approved six-hour Issue #35 run completed PASS on the same qualified
+revision and immutable images: all four clients completed 21600 monotonic seconds
+with exit 0, zero RPC errors/OOM/restarts, at most six server HTTP/2 sessions and
+late mean RSS growth 2.060/1.702 MiB below the 16 MiB limit. All run-owned resources
+were removed. See RELIABILITY-RESULTS.md for independent verification and the
+separate host/client clock domains. Historical failures keep their original status.

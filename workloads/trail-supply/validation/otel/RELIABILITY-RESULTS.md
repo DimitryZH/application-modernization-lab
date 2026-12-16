@@ -1,8 +1,9 @@
 # Application reliability and telemetry acceptance
 
-Related to #35. Validation date: 2026-12-15 (America/Toronto).
+Related to #35. Bounded validation: 2026-12-15. Six-hour result verified: 2026-12-16.
+Dates use America/Toronto unless explicitly UTC.
 
-**Bounded validation: PASS. Six-hour soak: APPROVED AND RUNNING; final acceptance pending.**
+**Bounded validation: PASS. Owner-approved six-hour soak: PASS, independently verified.**
 
 Qualified code revision: `eb59779ba762beef689117741dadeb51e4c0b7ca`. Base main: `f8ca827`.
 The prepared LF checkout remains pinned to that clean committed revision.
@@ -115,7 +116,7 @@ monotonic execution; no host clock setting was changed.
 RPC errors, OOMs and restarts were zero. All observed server sessions closed after client completion;
 server samples covered the profile with bounded gaps and cgroup memory evidence.
 This short smoke deliberately does **not** evaluate the six-hour late-RSS-growth
-criterion. No six-hour acceptance is claimed.
+criterion. Completed six-hour evidence is reported separately below.
 
 Immutable-image reuse also passed in `aml-trail-repaired-smoke-56d81fb2` without builds.
 Final interruption `aml-trail-repaired-smoke-50ff9019` recorded INCOMPLETE;
@@ -188,30 +189,66 @@ smoke `aml-trail-repaired-smoke-1bd67374` remains INCOMPLETE; preliminary
 interruption/client-failure runs `aml-trail-repaired-smoke-eea33f14` and
 `aml-trail-repaired-smoke-7fbd39db` retain INCOMPLETE/FAIL respectively.
 
-Remaining limits: six-hour RSS/long-duration stability is pending final results; the exact
+Remaining limits: results cover the established six-hour profile; higher churn and
+longer durations are not established. The exact
 historical shutdown cause remains unproven; Scout preflight does not isolate all
 host contention. Payment is a simulator, exchange rates are static, and this is
 local acceptance. Release publication, downstream integration and live GKE
 acceptance remain outside #35. The issue remains open and the PR remains Draft.
 
-## Approved run startup
+## Completed owner-approved six-hour run
 
-Owner approval was received before invocation. The exact prepared wrapper started
-`aml-trail-repaired-soak-98ab71e1` at **2026-12-16 04:58:38 UTC**
-(2026-12-15 23:58:38 America/Toronto). All three immutable image IDs and all
-source/harness identities match the qualified smoke. Requested duration is
-21600 monotonic seconds per client; smoke mode is false.
+**PASS**: `aml-trail-repaired-soak-98ab71e1` on the qualified clean committed
+revision and the same three prepared immutable image IDs. Source and harness
+hashes were independently rechecked after completion; none changed.
+Owner approval preceded invocation.
 
-The first minute recorded four active clients, zero RPC errors, OOMs or restarts,
-server RSS about 63 MiB and at most four active HTTP/2 sessions. This is startup
-health evidence only, not a six-hour verdict. Expected natural client completion
-is around **2026-12-16 10:59 UTC / 05:59 America/Toronto**, followed by final
-collection and scoped cleanup. Never infer acceptance from that wall-clock time.
+Started: **2026-12-16 04:58:38 UTC** (2026-12-15 23:58:38 America/Toronto).
+Completed, including cleanup: **2026-12-16 10:58:04 UTC**
+(2026-12-16 05:58:04 America/Toronto).
 
-The active run writes under the pinned LF checkout's ignored
-`validation/otel/output/aml-trail-repaired-soak-98ab71e1/`. Console output is
-preserved in the main workspace's ignored
-`validation/otel/output/six-hour-35-approved-console.log`.
-Read status.json, client-progress.jsonl, server samples and container-state.jsonl;
-require final completion.json/summary.json and all four natural exits before
-recording a verdict. Historical failure/incomplete records remain unchanged.
+All four clients completed naturally with exit code 0 and valid final results.
+Their own monotonic durations ranged from **21600.007530 to 21600.011108 seconds**.
+The independent audit replayed acceptance from raw client results, end inspections
+and all 721 checkpoints per client, and additionally checked every checkpoint's
+error/count agreement and monotonic continuity. No assertion or threshold changed.
+
+| Service | Business RPCs | Health RPCs | Business duration s | Peak RSS MiB | Late mean RSS growth MiB | Max HTTP/2 sessions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| currencyservice | 215,662 | 4,320 | 21600.008939 | 75.375 | +2.060 | 6 |
+| paymentservice | 215,669 | 4,320 | 21600.011108 | 74.879 | +1.702 | 6 |
+
+- **439,971 validated RPCs**, zero RPC errors. Health clients each completed 4,320
+  real connect/check/close requests. Currency business responses remained exact
+  USD 10 -> EUR 8.845643521; simulated payment replies were validated.
+- Every service had 722 resource samples. Maximum sample gaps were 30.080 s
+  (currency) and 30.096 s (payment), below the unchanged 90-second bound.
+- The independently recomputed minutes-10-60 versus late-hour RSS means were
+  72.036 -> 74.096 MiB for currency and 71.907 -> 73.609 MiB for payment.
+  Growth of 2.060/1.702 MiB passed the unchanged 16 MiB criterion.
+- Maximum active server HTTP/2 sessions were six per service, below 32. Each
+  server created and closed 4,321 sessions, with zero retained after clients exited.
+  Final stream counts exactly matched business plus health RPC counts.
+- All 703 container observations recorded no OOM or unexpected restart and both
+  servers running until cleanup. AC power remained connected throughout observations.
+- All six containers and their network were removed successfully; both servers
+  stopped with exit code 0. A fresh Docker query confirmed no run-owned container
+  or network remained. Prepared images are retained. Sleep inhibition was released.
+
+The host orchestration clock reported **21563.503450 seconds**; it is recorded
+separately from the clients' Go time.Since / Node process.hrtime.bigint clocks.
+As declared before execution, monotonic values from different OS domains are not
+substituted for each other. Acceptance uses each client's monotonic duration,
+not a subtraction of UTC timestamps or a six-hour host-wall-clock cutoff.
+
+completion.json records PASS, fullSixHourAcceptance=true and all four normal
+client completions. summary.json and the independent raw-evidence audit agree.
+This completes the local six-hour profile; it does not establish higher churn,
+external payment settlement or live GKE acceptance.
+
+Original evidence remains in the pinned LF checkout. A byte-identical copy,
+console log and independent-audit.json are preserved in the main workspace under
+`output/six-hour-35-98ab71e1-final/`. Its SHA-256 manifest covers **63 files,
+about 433 MiB**. The manifest digest and sanitized final metrics are recorded in
+RELIABILITY-IDENTITIES.json. The earlier 747-file bounded manifest and all failed
+or incomplete historical results remain unchanged. PR stays Draft; #35 remains open.
