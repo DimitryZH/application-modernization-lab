@@ -17,7 +17,7 @@ class ShutdownTests(unittest.TestCase):
                "RestartCount": 0}
 
         def docker(args, **kwargs):
-            value = "owned" if args[1] == "ps" else json.dumps([obj]) if args[1] == "inspect" else ""
+            value = "{}" if args[0] == "powershell" else "owned" if args[1] == "ps" else json.dumps([obj]) if args[1] == "inspect" else ""
             return subprocess.CompletedProcess(args, 0, value, "")
 
         def compose(*args):

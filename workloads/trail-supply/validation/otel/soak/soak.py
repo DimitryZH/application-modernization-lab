@@ -2,6 +2,7 @@
 if not __debug__:raise SystemExit('Acceptance assertions must remain enabled')
 import argparse,ctypes,datetime,hashlib,json,os,pathlib,statistics,subprocess,sys,time,traceback,uuid
 from acceptance import validate_client
+from cleanup import cleanup_resources
 sys.stdout.reconfigure(encoding='utf-8');sys.stderr.reconfigure(encoding='utf-8')
 H=pathlib.Path(__file__).resolve().parent
 ROOT=H.parents[4]
@@ -29,7 +30,8 @@ def power():
  return {'ACLineStatus':s.ACLineStatus,'BatteryLifePercent':s.BatteryLifePercent}
 
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--smoke',action='store_true');parser.add_argument('--approved-six-hour',action='store_true');args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--smoke',action='store_true');parser.add_argument('--approved-six-hour',action='store_true');parser.add_argument('--smoke-interrupt-after',type=float);parser.add_argument('--smoke-kill-client-after',type=float);args=parser.parse_args()
+ if not args.smoke and (args.smoke_interrupt_after is not None or args.smoke_kill_client_after is not None):parser.error('Fault injection requires --smoke')
  if not args.smoke and not args.approved_six_hour:parser.error('Owner approval required; pass --approved-six-hour only after approval')
  duration=65 if args.smoke else 21600
  run='aml-trail-repaired-'+('smoke-' if args.smoke else 'soak-')+uuid.uuid4().hex[:8]
@@ -78,12 +80,12 @@ def main():
    logs=cmd(['docker','logs','--since',log_since[service],name],False).stdout
    with (dest/'server.log').open('a',encoding='utf-8') as f:f.write(logs);f.flush();os.fsync(f.fileno())
    log_since[service]=record['at']
-  print(now()+f' RUNNING; клиенты {len(collected)}/4; host monotonic {record["hostMonotonicElapsedSeconds"]:.1f}s',flush=True)
+  print(now()+f' RUNNING; clients {len(collected)}/4; host monotonic {record["hostMonotonicElapsedSeconds"]:.1f}s',flush=True)
  try:
   head=cmd(['git','rev-parse','HEAD']).stdout.strip()
   if cmd(['git','status','--porcelain']).stdout.strip():raise RuntimeError('Clean committed checkout required')
   identity={'head':head,'files':{str(p.relative_to(ROOT)).replace('\\','/'):digest(p) for service in PORTS for p in (WORKLOAD/'src'/service).rglob('*') if p.is_file() and 'node_modules' not in p.parts}}
-  files=['soak.py','acceptance.py','test_acceptance.py','client.cjs','preload.cjs','clock-step.cjs','go-probe/probe.go','go-probe/Dockerfile','go-probe/go.mod','go-probe/go.sum']
+  files=['cleanup.py','test_cleanup.py','soak.py','acceptance.py','test_acceptance.py','client.cjs','preload.cjs','clock-step.cjs','go-probe/probe.go','go-probe/Dockerfile','go-probe/go.mod','go-probe/go.sum']
   harness_hashes={rel:digest(H/rel) for rel in files};frozen();checks_frozen=True
   save(out/'identity.json',identity);save(out/'harness-sha256.json',harness_hashes)
   p=power();save(out/'power-start.json',p)
@@ -106,7 +108,7 @@ def main():
   for service,image in images.items():
    save(out/(service+'-image.json'),json.loads(cmd(['docker','image','inspect',image]).stdout)[0])
    for rel,v in identity['files'].items():
-    if pathlib.Path(rel).parts[-2]==service and pathlib.Path(rel).name in ['server.js','telemetry.js','package-lock.json']:
+    if pathlib.Path(rel).parts[-2]==service and pathlib.Path(rel).name in ['server.js','telemetry.js','package-lock.json','money.js','proto.js','index.js','charge.js']:
      if cmd(['docker','run','--rm','--network','none','--entrypoint','sha256sum',image,'/usr/src/app/'+pathlib.Path(rel).name]).stdout.split()[0]!=v:raise RuntimeError('Image/source mismatch: '+rel)
   config={**oldconfig,'run':run,'durationSeconds':duration,'smoke':args.smoke,'scope':'short_validation' if args.smoke else 'six_hour_acceptance','probeImage':probe_image,'durationAuthority':'Each client monotonic elapsed: Go time.Since / Node process.hrtime.bigint. Independent host monotonic clock is only an orchestration watchdog. Never subtract UTC timestamps for duration decisions.','waitPolicy':'Wait for all four natural client exits; no cleanup based on wall-clock six-hour boundary','watchdogGraceSeconds':max(60,duration*.1),'rpcCountTolerance':'90%-110% of target cadence, plus 2 requests upper boundary allowance','smokeDateNowStepMs':3600000 if args.smoke else 0}
   save(out/'experiment.json',config)
@@ -127,7 +129,12 @@ def main():
    for kind,entry,image,extra in [('health','/probe-client',probe_image,[name,str(PORTS[service]),'B',str(duration),service]),('business','node',images[service],(['--require','/diag/clock-step.cjs'] if args.smoke else [])+['/diag/client.cjs',name,str(PORTS[service]),'E',str(duration),service])]:
     q=dest/kind;q.mkdir();cname=name+'-'+kind;client_launch[cname]=time.monotonic()
     launch(cname,image,q,extra,entry);clients[cname]=(q,kind)
+  injected=False
   while len(collected)<4:
+   elapsed=time.monotonic()-host_start
+   if args.smoke_interrupt_after is not None and elapsed>=args.smoke_interrupt_after:raise KeyboardInterrupt('Bounded interruption test')
+   if args.smoke_kill_client_after is not None and elapsed>=args.smoke_kill_client_after and not injected:
+    cmd(['docker','kill',next(n for n,(_,kind) in clients.items() if kind=='business')]);injected=True
    observe()
    if len(collected)<4:time.sleep(30)
   all_clients_finished=time.monotonic();save(out/'all-clients-finished.json',{'at':now(),'hostMonotonicElapsedSeconds':all_clients_finished-host_start,'requiredClients':4,'collectedClients':len(collected)})
@@ -164,23 +171,15 @@ def main():
   # Persist pre-cleanup result so an interruption during cleanup cannot erase outcomes.
   summary={'status':status,'run':run,'scope':'short_validation' if args.smoke else 'six_hour_acceptance','requestedClientDurationSeconds':duration,'hostMonotonicElapsedSeconds':time.monotonic()-host_start if host_start else None,'hostMonotonicUntilAllClientsFinishedSeconds':all_clients_finished-host_start if all_clients_finished else None,'globalChecks':global_checks,'clients':outcomes,'services':service_summary,'reason':reason,'currencyExactness':'Exact USD 10 to EUR 8.845643521 checked by business client; broader boundary matrix required separately','clockLimitation':'Monotonic values from different OS domains are not directly comparable; each client validates its own elapsed runtime. UTC is correlation only.'}
   save(out/'summary.json',summary)
-  for name in reversed(owned):
-   try:
-    save(out/(name+'-before-cleanup.json'),inspect(name));p=cmd(['docker','stop','--time','15',name],False)
-    save(out/(name+'-stopped.json'),inspect(name));r=cmd(['docker','rm',name],False)
-    cleanup.append({'name':name,'stopExitCode':p.returncode,'removeExitCode':r.returncode})
-   except BaseException as e:cleanup.append({'name':name,'error':str(e)})
-  if network:
-   try:p=cmd(['docker','network','rm',run],False);cleanup.append({'network':run,'removeExitCode':p.returncode})
-   except BaseException as e:cleanup.append({'network':run,'error':str(e)})
+  cleanup=cleanup_resources(owned,run if network else None,cmd,inspect,save,out)
   save(out/'cleanup.json',cleanup)
-  if any('error' in x or x.get('removeExitCode',0)!=0 or x.get('stopExitCode',0)!=0 for x in cleanup) and status=='PASS':status='INCOMPLETE'
+  if any(x.get('errors') or x.get('removeExitCode',0)!=0 or x.get('stopExitCode',0)!=0 for x in cleanup) and status=='PASS':status='INCOMPLETE'
   if sleep_active:
    released=bool(ctypes.windll.kernel32.SetThreadExecutionState(0x80000000));save(out/'sleep-released.json',{'at':now(),'released':released})
    if not released and status=='PASS':status='INCOMPLETE'
   summary['status']=status;summary['cleanupRecorded']=True;save(out/'summary.json',summary)
   save(out/'completion.json',{'status':status,'run':run,'endedUtc':now(),'scope':summary['scope'],'fullSixHourAcceptance':status=='PASS' and duration==21600 and all(global_checks.values()),'allRequiredClientsCompletedNormally':global_checks['allClientsNaturallyCompleted'],'summaryFile':'summary.json','cleanupRecorded':True})
   save(out/'status.json',{'status':status,'at':now(),'run':run,'scope':summary['scope']})
-  print('Завершено: '+status+' '+str(out),flush=True)
+  print('Completed: '+status+' '+str(out),flush=True)
  return 0 if status=='PASS' else 1
 if __name__=='__main__':raise SystemExit(main())

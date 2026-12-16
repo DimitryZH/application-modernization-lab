@@ -1,6 +1,6 @@
 # Reliability acceptance preparation
 
-Related to #35. Base: `f8ca827` (main after PR #34). Status: **BLOCKED**.
+Related to #35. Base: `f8ca827` (main after PR #34). Status: **IN PROGRESS**.
 
 Historical failures and incomplete soaks retain their status and ignored output.
 PRECISION-RESULTS.md and LIFECYCLE-RESULTS.md remain unchanged.
@@ -32,13 +32,14 @@ The smoke profile injects a Date.now step.
 
 PASS: 23 build-plan tests, 6 Compose contract tests, 6 Redis contract tests,
 8 lifecycle cleanup tests, 4 shutdown persistence tests (normal, threshold failure,
-command timeout, interruption), 5 soak client acceptance tests and 4 exact currency
+command timeout, interruption), 9 soak acceptance/cleanup tests and 4 exact currency
 numerical tests. Python compilation, Node client syntax and diff whitespace passed.
 
 Docker CLI/Desktop are installed, but Linux Engine is unavailable:
 `open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified`.
-Normal and sandbox-external Desktop startup attempts did not restore Engine.
-No new image identities or runtime acceptance results are available.
+After the owner restored Desktop, Engine became available outside the sandbox;
+inside the sandbox Docker pipe access is denied. Runtime validation is continuing
+with the required access. The initial permission-failed smoke remains INCOMPLETE.
 
 Pending: bounded soak completion, active interruption, partial startup, client and
 monitor failure, cleanup failure, resource/session monitoring and lifecycle recovery;
