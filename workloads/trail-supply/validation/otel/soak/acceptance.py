@@ -1,5 +1,23 @@
 """Acceptance of private client evidence; no UTC duration arithmetic."""
 import math
+import json
+
+
+def load_prepared(path, revision, harness):
+    prepared = json.loads(path.read_text(encoding="utf-8"))
+    completion = json.loads((path.parent / "completion.json").read_text(encoding="utf-8"))
+    if (completion.get("status") != "PASS" or completion.get("scope") != "short_validation"
+            or not completion.get("allRequiredClientsCompletedNormally")):
+        raise ValueError("Prepared images require a completed passing smoke")
+    if prepared.get("sourceRevision") != revision or prepared.get("harnessSha256") != harness:
+        raise ValueError("Prepared source/harness identity mismatch")
+    images = prepared["images"]
+    if (set(images) != {"currencyservice", "paymentservice"}
+            or not all(value.startswith("sha256:") and len(value) == 71
+                       and all(c in "0123456789abcdef" for c in value[7:])
+                       for value in [*images.values(), prepared["probeImage"]])):
+        raise ValueError("Immutable prepared image IDs required")
+    return prepared
 
 def validate_client(kind, duration, state, result, points):
     if result is None:

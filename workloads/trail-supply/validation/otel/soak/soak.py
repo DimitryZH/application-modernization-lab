@@ -1,7 +1,7 @@
 """Isolated B+E soak candidate; bounded Docker validation required before acceptance. Per-client monotonic clocks are duration authorities."""
 if not __debug__:raise SystemExit('Acceptance assertions must remain enabled')
 import argparse,ctypes,datetime,hashlib,json,os,pathlib,signal,statistics,subprocess,sys,time,traceback,uuid
-from acceptance import validate_client
+from acceptance import validate_client, load_prepared
 from cleanup import cleanup_resources
 sys.stdout.reconfigure(encoding='utf-8');sys.stderr.reconfigure(encoding='utf-8')
 H=pathlib.Path(__file__).resolve().parent
@@ -33,9 +33,10 @@ def main():
  def interrupted(signum, frame):raise KeyboardInterrupt(f'Interrupted by signal {signum}')
  signal.signal(signal.SIGTERM,interrupted)
  if hasattr(signal,'SIGBREAK'):signal.signal(signal.SIGBREAK,interrupted)
- parser=argparse.ArgumentParser();parser.add_argument('--smoke',action='store_true');parser.add_argument('--approved-six-hour',action='store_true');parser.add_argument('--smoke-interrupt-after',type=float);parser.add_argument('--smoke-kill-client-after',type=float);args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--smoke',action='store_true');parser.add_argument('--approved-six-hour',action='store_true');parser.add_argument('--prepared-images',type=pathlib.Path);parser.add_argument('--smoke-interrupt-after',type=float);parser.add_argument('--smoke-kill-client-after',type=float);args=parser.parse_args()
  if not args.smoke and (args.smoke_interrupt_after is not None or args.smoke_kill_client_after is not None):parser.error('Fault injection requires --smoke')
  if not args.smoke and not args.approved_six_hour:parser.error('Owner approval required; pass --approved-six-hour only after approval')
+ if not args.smoke and not args.prepared_images:parser.error('Six-hour run requires --prepared-images from a qualified smoke experiment.json')
  duration=65 if args.smoke else 21600
  run='aml-trail-repaired-'+('smoke-' if args.smoke else 'soak-')+uuid.uuid4().hex[:8]
  out=H.parent/'output'/run;out.mkdir(parents=True);owned=[];servers={};clients={};client_launch={};log_since={};events=[]
@@ -88,7 +89,7 @@ def main():
   head=cmd(['git','rev-parse','HEAD']).stdout.strip()
   if cmd(['git','status','--porcelain']).stdout.strip():raise RuntimeError('Clean committed checkout required')
   identity={'head':head,'files':{str(p.relative_to(ROOT)).replace('\\','/'):digest(p) for service in PORTS for p in (WORKLOAD/'src'/service).rglob('*') if p.is_file() and 'node_modules' not in p.parts}}
-  files=['cleanup.py','test_cleanup.py','soak.py','acceptance.py','test_acceptance.py','client.cjs','preload.cjs','clock-step.cjs','go-probe/probe.go','go-probe/Dockerfile','go-probe/go.mod','go-probe/go.sum']
+  files=['test_prepared.py','cleanup.py','test_cleanup.py','soak.py','acceptance.py','test_acceptance.py','client.cjs','preload.cjs','clock-step.cjs','go-probe/probe.go','go-probe/Dockerfile','go-probe/go.mod','go-probe/go.sum']
   harness_hashes={rel:digest(H/rel) for rel in files};frozen();checks_frozen=True
   save(out/'identity.json',identity);save(out/'harness-sha256.json',harness_hashes)
   p=power();save(out/'power-start.json',p)
@@ -97,17 +98,23 @@ def main():
   sleep_active=True;save(out/'sleep-inhibition.json',{'at':now(),'active':True,'flags':'ES_CONTINUOUS|ES_SYSTEM_REQUIRED'})
   engine=json.loads(cmd(['docker','info','--format','{{json .}}']).stdout);save(out/'docker-info.json',engine)
   if engine['OSType']!='linux':raise RuntimeError('Linux engine required')
-  images={}
-  for service in PORTS:
-   tag=run+'-'+service
-   cmd(['docker','build','--platform','linux/amd64','--build-arg','SOURCE_REVISION='+head,'-t',tag,str(WORKLOAD/'src'/service)],timeout=900)
-   image=json.loads(cmd(['docker','image','inspect',tag]).stdout)[0]
-   if image['Config'].get('Labels',{}).get('org.opencontainers.image.revision')!=head:raise RuntimeError('Image revision mismatch')
-   images[service]=image['Id']
-  probe_tag=run+'-probe'
-  cmd(['docker','build','--platform','linux/amd64','-t',probe_tag,str(H/'go-probe')],timeout=900)
-  probe=json.loads(cmd(['docker','image','inspect',probe_tag]).stdout)[0];probe_image=probe['Id'];save(out/'probe-image.json',probe)
-  oldconfig={'images':images,'environment':{'DISABLE_PROFILER':'1','OTEL_SDK_DISABLED':'false','ONLINE_SHOP_TELEMETRY_ENABLED':'true','OTEL_EXPORTER_OTLP_ENDPOINT':'http://127.0.0.1:1','NODE_OPTIONS':'--require=/diag/preload.cjs'}}
+  if args.prepared_images:
+   prepared=load_prepared(args.prepared_images,head,harness_hashes)
+   images=prepared['images'];probe_image=prepared['probeImage']
+  else:
+   images={}
+   for service in PORTS:
+    tag=run+'-'+service
+    cmd(['docker','build','--platform','linux/amd64','--build-arg','SOURCE_REVISION='+head,'-t',tag,str(WORKLOAD/'src'/service)],timeout=900)
+    images[service]=json.loads(cmd(['docker','image','inspect',tag]).stdout)[0]['Id']
+   probe_tag=run+'-probe'
+   cmd(['docker','build','--platform','linux/amd64','--build-arg','SOURCE_REVISION='+head,'-t',probe_tag,str(H/'go-probe')],timeout=900)
+   probe_image=json.loads(cmd(['docker','image','inspect',probe_tag]).stdout)[0]['Id']
+  for image_id in [*images.values(),probe_image]:
+   image=json.loads(cmd(['docker','image','inspect',image_id]).stdout)[0]
+   if image['Os']!='linux' or image['Architecture']!='amd64' or image['Config'].get('Labels',{}).get('org.opencontainers.image.revision')!=head:raise RuntimeError('Image revision/platform mismatch')
+  probe=json.loads(cmd(['docker','image','inspect',probe_image]).stdout)[0];save(out/'probe-image.json',probe)
+  oldconfig={'sourceRevision':head,'harnessSha256':harness_hashes,'images':images,'environment':{'DISABLE_PROFILER':'1','OTEL_SDK_DISABLED':'false','ONLINE_SHOP_TELEMETRY_ENABLED':'true','OTEL_EXPORTER_OTLP_ENDPOINT':'http://127.0.0.1:1','NODE_OPTIONS':'--require=/diag/preload.cjs'}}
   for service,image in images.items():
    save(out/(service+'-image.json'),json.loads(cmd(['docker','image','inspect',image]).stdout)[0])
    for rel,v in identity['files'].items():
