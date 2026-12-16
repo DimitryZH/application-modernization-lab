@@ -1,5 +1,7 @@
 # Portable runtime handoff
 
+Current versioned baseline and accepted evidence: [platform handoff](PLATFORM-HANDOFF.md).
+
 These inherited interfaces remain compatible. See [source lineage](UPSTREAM.md) and [accepted storefront results](../validation/STOREFRONT-RESULTS.md) for tested revisions, owner acceptance and remaining validation limits. Application acceptance does not grant SDP release trust.
 
 Inline file paths are workload-relative unless stated otherwise. Commands retain their original working directory; commands beginning with `workloads/trail-supply/` run from the repository root. Markdown links are document-relative.
@@ -97,7 +99,7 @@ pipeline is an example, not an application dependency.
 
 Exporters use short timeouts and bounded trace batches; loss on unavailable
 export is intentional. Shutdown drains/flushed providers within container grace
-periods; allow at least the inherited 20-second aggregate budget; revalidate it for Trail Supply.
+periods; retain the accepted 20-second aggregate budget; validate target-platform grace periods.
 Queues, retries and exact flush behavior differ by SDK. See the historical
 [five-phase acceptance](https://github.com/DimitryZH/application-modernization-lab/blob/67b6cd85ae01c698bbf86904d953d5145b7b5820/workloads/online-shop/validation/otel/RESULTS.md) for disabled/refused/stalled
 export and normal shutdown results, not a Trail Supply runtime run.

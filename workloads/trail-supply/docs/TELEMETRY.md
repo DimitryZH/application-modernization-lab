@@ -1,5 +1,7 @@
 # Online Shop manual OpenTelemetry
 
+Current versioned baseline and accepted evidence: [platform handoff](PLATFORM-HANDOFF.md).
+
 These inherited interfaces remain compatible. See [source lineage](UPSTREAM.md) and [accepted storefront results](../validation/STOREFRONT-RESULTS.md) for tested revisions, owner acceptance and remaining validation limits. Application acceptance does not grant SDP release trust.
 
 Inline file paths are workload-relative unless stated otherwise. Commands retain their original working directory; commands beginning with `workloads/trail-supply/` run from the repository root. Markdown links are document-relative.

@@ -1,5 +1,7 @@
 # Trail Supply troubleshooting
 
+Current versioned baseline and accepted evidence: [platform handoff](PLATFORM-HANDOFF.md).
+
 ## gRPC connection retention and memory pressure
 
 Tracking: [application issue #31](https://github.com/DimitryZH/application-modernization-lab/issues/31).
@@ -193,13 +195,13 @@ finding, but does not prove its root cause or pre-existence: failed runs lack
 per-container timing/states because the assertion precedes diagnostic persistence.
 See the [review analysis and reliability handoff](../validation/otel/PRECISION-RESULTS.md)
 for evidence, uncertainty and required subsequent diagnostics. The failures remain
-recorded; a full reliability acceptance claim is deferred. No limit was weakened.
+recorded; subsequent Issue #35 reliability acceptance passed. No limit was weakened.
 
 
 ## Issue #35 shutdown evidence
 
-See [reliability acceptance preparation](../validation/otel/RELIABILITY-RESULTS.md)
-for blockers and execution gates. Matrix diagnostics are persisted under
+See [completed reliability acceptance](../validation/otel/RELIABILITY-RESULTS.md)
+for results and execution gates. Matrix diagnostics are persisted under
 `validation/otel/output/<project>/shutdown-<mode>/` before checking the unchanged
 20-second threshold. Compare shutdown.json, containers.json, events.jsonl and
 timestamped logs before attributing latency to a service. Docker message order

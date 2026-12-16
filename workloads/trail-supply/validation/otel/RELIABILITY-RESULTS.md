@@ -194,7 +194,7 @@ longer durations are not established. The exact
 historical shutdown cause remains unproven; Scout preflight does not isolate all
 host contention. Payment is a simulator, exchange rates are static, and this is
 local acceptance. Release publication, downstream integration and live GKE
-acceptance remain outside #35. The issue remains open and the PR remains Draft.
+acceptance remain outside #35. PR #36 is merged and Issue #35 is closed.
 
 ## Completed owner-approved six-hour run
 
@@ -251,4 +251,4 @@ console log and independent-audit.json are preserved in the main workspace under
 `output/six-hour-35-98ab71e1-final/`. Its SHA-256 manifest covers **63 files,
 about 433 MiB**. The manifest digest and sanitized final metrics are recorded in
 RELIABILITY-IDENTITIES.json. The earlier 747-file bounded manifest and all failed
-or incomplete historical results remain unchanged. PR stays Draft; #35 remains open.
+or incomplete historical results remain unchanged. PR #36 is merged; #35 is closed.

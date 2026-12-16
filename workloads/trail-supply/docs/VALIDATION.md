@@ -1,5 +1,7 @@
 # Trail Supply validation boundaries
 
+Current versioned baseline and accepted evidence: [platform handoff](PLATFORM-HANDOFF.md).
+
 [Foundation results](../validation/FOUNDATION-RESULTS.md) preserves the earlier static
 checks. [Storefront results](../validation/STOREFRONT-RESULTS.md) and its compact
 machine-readable summary record the actual subsequent source-build, telemetry
