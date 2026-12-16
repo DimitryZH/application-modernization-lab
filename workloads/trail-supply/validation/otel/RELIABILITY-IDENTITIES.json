@@ -1,6 +1,6 @@
 {
   "relatedIssue": 35,
-  "status": "BOUNDED_PASS_SIX_HOUR_AWAITING_OWNER_APPROVAL",
+  "status": "BOUNDED_PASS_SIX_HOUR_RUNNING",
   "qualifiedRevision": "eb59779ba762beef689117741dadeb51e4c0b7ca",
   "applicationInputSha256": "c193e93f47cd9878c19db7602a0b5d4626d32569df430a7c35d5124b7966eacd",
   "applicationInputCount": 215,
@@ -317,7 +317,7 @@
       "exitCode": 1
     }
   ],
-  "sixHourStarted": false,
+  "sixHourStarted": true,
   "sixHourRssGrowthCriterionEvaluated": false,
   "thresholds": {
     "shutdownSecondsExclusive": 20,
@@ -332,12 +332,23 @@
   "limitations": [
     "Historical shutdown failures lack causal evidence and retain their failure status.",
     "Windows Scout guard is not general host resource isolation.",
-    "Six-hour acceptance is pending owner approval and execution.",
+    "Six-hour acceptance is pending natural completion and final evidence verification.",
     "Release publication, downstream integration and live GKE acceptance are excluded."
   ],
   "matrixSourceLabel": "eb59779ba762beef689117741dadeb51e4c0b7ca.c193e93f47cd",
   "applicationInputMethod": "SHA256 of sorted repository-relative UTF-8 paths followed by raw source bytes, no separator; LF checkout",
   "rawEvidenceManifest": "output/qualification-35-gated/EVIDENCE-SHA256.json",
   "rawEvidenceManifestSha256": "147231671a5cacc6265e44fa82816b027cb7d04258512bfc86322e972940e0e9",
-  "validationDate": "2026-12-15 (America/Toronto)"
+  "validationDate": "2026-12-15 (America/Toronto)",
+  "sixHourOwnerApprovalReceived": true,
+  "sixHourRun": {
+    "run": "aml-trail-repaired-soak-98ab71e1",
+    "status": "RUNNING",
+    "startedUtc": "2026-12-16T04:58:38.400193Z",
+    "requestedClientDurationSeconds": 21600,
+    "approximateClientFinishUtc": "2026-12-16T10:58:38.400193+00:00",
+    "preparedImagesMatched": true,
+    "harnessHashesMatched": true,
+    "completionPending": true
+  }
 }
