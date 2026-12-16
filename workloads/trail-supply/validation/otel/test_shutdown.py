@@ -10,14 +10,19 @@ from shutdown import stop_application
 
 
 class ShutdownTests(unittest.TestCase):
-    def exercise(self, elapsed, failure=None):
+    def exercise(self, elapsed, failure=None, stopped_oom=False):
         obj = {"Id": "owned", "Name": "owned", "Image": "sha256:test",
                "Config": {"Labels": {"com.docker.compose.service": "currencyservice"}},
                "State": {"Running": False, "ExitCode": 0, "OOMKilled": False},
                "RestartCount": 0}
 
         def docker(args, **kwargs):
-            value = "{}" if args[0] == "powershell" else "owned" if args[1] == "ps" else json.dumps([obj]) if args[1] == "inspect" else ""
+            objects = [obj]
+            if stopped_oom:
+                objects.append({**obj, "Id": "load", "Config": {"Labels": {
+                    "com.docker.compose.service": "loadgenerator"}},
+                    "State": {**obj["State"], "OOMKilled": True}})
+            value = "{}" if args[0] == "powershell" else "owned" if args[1] == "ps" else json.dumps(objects) if args[1] == "inspect" else ""
             return subprocess.CompletedProcess(args, 0, value, "")
 
         def compose(*args):
@@ -35,6 +40,10 @@ class ShutdownTests(unittest.TestCase):
                 elif elapsed >= 20:
                     with self.assertRaisesRegex(AssertionError, "shutdown exceeded"):
                         stop_application(compose, {"currencyservice"}, "owned-project", output, "unavailable")
+                elif stopped_oom:
+                    with self.assertRaisesRegex(AssertionError, "loadgenerator"):
+                        stop_application(compose, {"currencyservice"}, "owned-project", output,
+                                         "full", already_stopped={"loadgenerator"})
                 else:
                     stop_application(compose, {"currencyservice"}, "owned-project", output, "unavailable")
             report = json.loads((output / "shutdown.json").read_text())
@@ -54,6 +63,9 @@ class ShutdownTests(unittest.TestCase):
 
     def test_interruption_preserves_evidence(self):
         self.exercise(2, KeyboardInterrupt())
+
+    def test_already_stopped_loadgenerator_oom_is_rejected(self):
+        self.exercise(7, stopped_oom=True)
 
 
 if __name__ == "__main__":
