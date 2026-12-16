@@ -218,7 +218,7 @@ try:
             time.sleep(15)
             compose("stop", "-t", "15", "loadgenerator")
             stop_application(compose, services - {"loadgenerator"}, project,
-                             root / "shutdown-full", mode)
+                             root / "shutdown-full", mode, already_stopped={"loadgenerator"})
             time.sleep(3)
             compose("stop", "-t", "15", "redis-cart")
             stop_capture()

@@ -6,7 +6,7 @@ import subprocess
 import time
 
 
-def stop_application(compose, services, project, output, mode):
+def stop_application(compose, services, project, output, mode, already_stopped=()):
     output.mkdir(parents=True, exist_ok=True)
     report = {"mode": mode, "thresholdSeconds": 20, "diagnosticErrors": []}
 
@@ -78,7 +78,7 @@ def stop_application(compose, services, project, output, mode):
         (output / "shutdown.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     assert not report["diagnosticErrors"], report["diagnosticErrors"]
     assert report["seconds"] < 20, ("shutdown exceeded", mode, report["seconds"])
-    for service in services:
+    for service in set(services) | set(already_stopped):
         entry = report["services"][service]
         state = entry["state"]
         assert not state["Running"] and state["ExitCode"] in (0, 143), (service, state)
