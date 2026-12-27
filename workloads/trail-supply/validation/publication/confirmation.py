@@ -73,7 +73,7 @@ def expected():
             'finishedAtUtc': '2026-12-27T02:23:16.830+00:00',
         },
         'ownerDecision': {
-            'status': 'proposed', 'authorization': 'incomplete', 'authorizingReview': None,
+            'status': 'proposed', 'authorization': 'incomplete', 'authorizingDecision': None,
             'proposal': 'Accept the identified consumer record as sufficient evidence for scoped canonical publication and canonical/upstream equality confirmation at manifest/config metadata scope for the selected linux/amd64 artifact at the recorded observation time, subject to explicit owner review.',
             'rationale': 'Both repositories returned exact-byte matching manifest/config SHA-256; descriptor sizes, media types and platform passed through certificate- and hostname-verified TLS.',
             'ifRejected': 'Retain unresolved publication and record the specific outstanding requirement in owner review.',
@@ -89,7 +89,26 @@ def expected():
         },
         'downstream': {
             'input': 'Additional dependency input pinned externally by full merged AML commit, addendum path and exact-byte SHA-256; retain original source/handoff and producing associations.',
-            'authorization': 'Verify actual owner identity/authority, explicit scoped decision and rationale, retrievable non-dismissed review tied to reviewed head, and merged PR association; verify addendum bytes at immutable merged revision match reviewed bytes. Record review URL/ID, reviewed head, merge revision and hashes in separate downstream intake after merge.',
+            'authorization': {
+                'acceptedChannels': ['pr-comment', 'formal-pr-review'],
+                'selfApproveRequired': False,
+                'requiredDecisionContents': [
+                    'Explicit acceptance of scoped publication/equality confirmation',
+                    'Full reviewed HEAD commit SHA',
+                    'Exact-byte SHA-256 of addendum and explanatory document, with their paths',
+                    'Rationale and limitations',
+                ],
+                'requiredDownstreamChecks': [
+                    'Verify actual decision author identity and repository owner authority',
+                    'Retrieve decision comment/review by URL and ID and verify it belongs to this PR',
+                    'Check subsequent PR discussion and reviews for withdrawal or replacement; reject withdrawn, superseded or dismissed decisions',
+                    'Verify both declared hashes against raw committed bytes at full reviewed HEAD and final immutable merged revision',
+                    'Verify merge belongs to this PR and decision applies to final merged bytes; changed bytes require renewed decision',
+                    'Record channel, decision URL/ID, author/authority evidence, reviewed HEAD, merge revision, paths and both hashes in separate downstream intake after merge',
+                ],
+                'mergeIsScopedAcceptance': False,
+                'greenChecksAreScopedAcceptance': False,
+            },
             'failClosed': 'Reject absent, unresolved, rejected, stale or mismatched authorization/evidence. Proposal validation grants no eligibility; never resolve moving main or accept mutable published/verified flags.',
         },
     }

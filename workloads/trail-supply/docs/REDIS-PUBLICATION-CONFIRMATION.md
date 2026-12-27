@@ -4,7 +4,7 @@ Related to [#39](https://github.com/DimitryZH/application-modernization-lab/issu
 The [machine-readable addendum](../redis.publication-confirmation-v1.json) proposes
 accepting the identified consumer record as sufficient evidence for scoped
 canonical publication and canonical/upstream equality confirmation. **Owner review
-is required; authorization is incomplete.** No authorizing review or completed
+is required; authorization is incomplete.** No authorizing owner decision or completed
 owner approval exists in this proposal. A passing offline check means that the
 proposal is complete and bound to its inputs, not that publication is authorized.
 
@@ -52,15 +52,22 @@ execute it. Fixtures are not newly collected evidence or registry responses.
 
 1. Owner reviews the exact proposed addendum, pinned inputs, rationale and limits.
    Record an explicit acceptance of the scoped decision, or a concrete unresolved
-   requirement, in a retrievable PR review tied to the reviewed head. Verify actual
-   reviewer identity and repository owner authority; a JSON status or green check
-   cannot supply that authority. Retain normal required PR checks.
+   requirement, in a retrievable ordinary PR comment or formal PR review.
+   An ordinary PR comment supports the solo-maintainer workflow; self-Approve is
+   not required. The decision must contain explicit acceptance of scoped
+   publication/equality confirmation, the full reviewed HEAD commit SHA, paths
+   and exact-byte SHA-256 hashes of both the addendum and explanatory document,
+   rationale and limitations. Verify the actual decision author and repository
+   owner authority. Retain normal required PR checks.
 2. After actual review and normal merge, downstream verifies the PR is merged,
-   review is not dismissed/superseded, decision applies to the final reviewed
-   bytes, and the merge revision belongs to that PR. Compare addendum bytes at
-   reviewed head and immutable merged revision; changed bytes require renewed
-   review. A merge alone is not explicit scoped acceptance.
-3. Record the review URL/ID, reviewed full head, full merged AML commit, addendum
+   decision comment/review URL and ID resolve to this PR, and no subsequent
+   discussion or review withdraws or replaces the decision. Reject withdrawn,
+   superseded or dismissed decisions. Verify both declared hashes against raw
+   committed bytes at the full reviewed HEAD and immutable merged revision, and
+   verify the merge belongs to this PR. Changed addendum or document bytes require
+   a renewed decision. Merge and green checks do not mean scoped acceptance.
+3. Record the decision channel, comment/review URL/ID, actual author and authority
+   evidence, reviewed full HEAD, full merged AML commit, addendum
    path and exact-byte SHA-256 in a **separate downstream intake record after
    merge**. Also pin the explanatory document path/hash and original consumer
    evidence references. Retrieve committed blobs without newline conversion and

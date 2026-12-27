@@ -60,6 +60,24 @@ class ConfirmationTests(unittest.TestCase):
                 with self.assertRaises(FileNotFoundError):
                     validate(json.dumps(expected()), target)
 
+    def test_authorization_cannot_be_weakened_or_fabricated(self):
+        for key, replacement in (
+            ('acceptedChannels', ['formal-pr-review']),
+            ('selfApproveRequired', True),
+            ('requiredDecisionContents', ['Explicit acceptance']),
+            ('requiredDownstreamChecks', ['Verify merge']),
+            ('mergeIsScopedAcceptance', True),
+            ('greenChecksAreScopedAcceptance', True),
+        ):
+            value = expected()
+            value['downstream']['authorization'][key] = replacement
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                validate(json.dumps(value))
+        value = expected()
+        value['ownerDecision']['authorizingDecision'] = {'channel': 'pr-comment', 'accepted': True}
+        with self.assertRaises(ValueError):
+            validate(json.dumps(value))
+
 
 if __name__ == '__main__':
     unittest.main()
