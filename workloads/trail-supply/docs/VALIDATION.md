@@ -2,6 +2,10 @@
 
 Current versioned baseline and accepted evidence: [platform handoff](PLATFORM-HANDOFF.md).
 
+Redis-only publication/equality proposal and network-free checks:
+[publication confirmation addendum](REDIS-PUBLICATION-CONFIRMATION.md).
+Owner authorization remains incomplete pending actual review.
+
 [Foundation results](../validation/FOUNDATION-RESULTS.md) preserves the earlier static
 checks. [Storefront results](../validation/STOREFRONT-RESULTS.md) and its compact
 machine-readable summary record the actual subsequent source-build, telemetry
